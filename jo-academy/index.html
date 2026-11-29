@@ -1,151 +1,261 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>جو أكاديمي | عرض تقديمي</title>
-  <style>
-    :root { --bg:#070b14; --bg2:#0b1220; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085); --border:rgba(255,255,255,.10); --text:#edf2ff; --muted:#9aa8c7; --blue:#5b8cff; --cyan:#45d6d6; --gold:#f4c36b; --shadow:0 24px 60px rgba(0,0,0,.35); }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--text); background:radial-gradient(circle at 15% 10%,rgba(91,140,255,.18),transparent 35%),radial-gradient(circle at 85% 30%,rgba(69,214,214,.10),transparent 30%),linear-gradient(180deg,var(--bg),var(--bg2)); min-height:100vh; overflow-x:hidden; }
-    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.25; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent); }
-    .wrap { width:min(1120px,calc(100% - 32px)); margin:0 auto; position:relative; z-index:1; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 0; border-bottom:1px solid var(--border); }
-    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.2px; }
-    .mark { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg,var(--blue),var(--cyan)); box-shadow:0 10px 30px rgba(91,140,255,.25); }
-    .mark svg { width:22px; height:22px; }
-    .print-btn { cursor:pointer; color:white; font-size:13px; font-weight:700; border:1px solid rgba(244,195,107,.3); background:rgba(244,195,107,.08); padding:8px 14px; border-radius:999px; }
-    .hero { padding:72px 0 40px; }
-    .eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--cyan); font-size:13px; font-weight:800; border:1px solid rgba(69,214,214,.25); background:rgba(69,214,214,.08); padding:8px 14px; border-radius:999px; margin-bottom:20px; }
-    h1 { margin:0 0 18px; font-size:clamp(34px,6vw,64px); line-height:1.15; letter-spacing:-1px; }
-    h1 span { color:var(--blue); }
-    .lead { max-width:780px; color:#c8d3ee; line-height:2; font-size:17px; margin:0 0 28px; }
-    .meta { display:flex; flex-wrap:wrap; gap:10px; }
-    .chip { border:1px solid var(--border); background:var(--card); padding:10px 14px; border-radius:12px; color:#d8e2fb; font-size:13px; }
-    .chip b { color:white; }
-    .nav { margin:30px 0 0; display:flex; flex-wrap:wrap; gap:10px; }
-    .nav a { text-decoration:none; color:white; font-size:13px; font-weight:700; border:1px solid var(--border); background:var(--card); padding:10px 14px; border-radius:12px; transition:.2s ease; }
-    .nav a:hover { background:rgba(91,140,255,.14); border-color:rgba(91,140,255,.35); transform:translateY(-1px); }
-    section { padding:46px 0; border-top:1px solid var(--border); }
-    .sec-title { display:flex; align-items:baseline; gap:12px; margin-bottom:24px; }
-    .num { color:var(--blue); font:800 14px/1 ui-monospace,monospace; }
-    h2 { margin:0; font-size:clamp(24px,3.5vw,36px); }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-    .split { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    @media(max-width:900px){.grid,.split{grid-template-columns:1fr;}}
-    .card { background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow); overflow:hidden; position:relative; }
-    .card h3 { margin:0 0 10px; font-size:18px; }
-    .card p { margin:0; color:var(--muted); line-height:1.9; font-size:14px; }
-    .card .kicker { color:var(--cyan); font-size:12px; font-weight:800; margin-bottom:8px; }
-    .stat { display:flex; align-items:flex-end; gap:8px; margin-top:14px; }
-    .stat strong { font-size:34px; color:white; line-height:1; }
-    .stat small { color:var(--muted); padding-bottom:4px; }
-    .timeline { display:grid; gap:14px; }
-    .item { display:grid; grid-template-columns:46px 1fr; gap:14px; align-items:start; }
-    .dot { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:rgba(91,140,255,.12); border:1px solid rgba(91,140,255,.25); color:var(--blue); font-weight:900; }
-    .item h3 { margin:2px 0 6px; font-size:16px; }
-    .item p { margin:0; color:var(--muted); line-height:1.85; font-size:14px; }
-    .note { margin-top:16px; padding:14px 16px; border-radius:14px; background:rgba(244,195,107,.08); border:1px solid rgba(244,195,107,.22); color:#f5dca8; font-size:13px; line-height:1.8; }
-    .links { display:grid; gap:12px; }
-    .link { display:flex; align-items:center; justify-content:space-between; gap:12px; text-decoration:none; color:white; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 18px; transition:.2s ease; }
-    .link:hover { background:rgba(91,140,255,.12); transform:translateY(-1px); border-color:rgba(91,140,255,.3); }
-    .link span:last-child { color:var(--cyan); font-size:13px; direction:ltr; }
-    footer { padding:36px 0 50px; color:var(--muted); font-size:13px; text-align:center; border-top:1px solid var(--border); }
-    @media print { body{background:white;color:#111;} body::before,.nav,.print-btn{display:none!important;} .card,.chip,.link{border-color:#d7dce6!important;color:#111!important;box-shadow:none;} h1,h2,h3,.lead,.card p,.item p,footer{color:#111!important;} section{border-color:#e3e7ee;} }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<title>جو أكاديمي | عبدالرحمن الجراح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --paper-2: #ece7dc;
+    --ink: #111827;
+    --muted: #667085;
+    --line: rgba(17,24,39,.12);
+    --blue: #274c9b;
+    --blue-soft: #e9eefc;
+    --gold: #b98b3e;
+    --white: #fffdf8;
+    --shadow: 0 30px 80px rgba(24, 22, 16, .12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 0%, rgba(39,76,155,.10), transparent 28%),
+      radial-gradient(circle at 90% 20%, rgba(185,139,62,.10), transparent 26%),
+      linear-gradient(135deg, var(--paper), var(--paper-2));
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image: radial-gradient(rgba(17,24,39,.18) .6px, transparent .6px);
+    background-size: 7px 7px;
+    mix-blend-mode: multiply;
+  }
+  .page { width: min(980px, calc(100% - 28px)); margin: 28px auto; position: relative; z-index: 1; }
+  .paper {
+    background: var(--white);
+    border: 1px solid rgba(17,24,39,.08);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 26px; border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,.62); backdrop-filter: blur(12px);
+  }
+  .monogram {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    font: 800 13px/1 Manrope, sans-serif; letter-spacing: .5px; color: white;
+    background: var(--ink);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .brand small { display: block; color: var(--muted); font-weight: 500; font-size: 11px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn {
+    border: 1px solid var(--line); background: white; color: var(--ink);
+    border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    text-decoration: none; transition: .2s ease;
+  }
+  .btn:hover { border-color: rgba(39,76,155,.4); background: var(--blue-soft); transform: translateY(-1px); }
+  .cover { padding: 64px 56px 46px; position: relative; overflow: hidden; }
+  .cover::after {
+    content: "AJ";
+    position: absolute; left: -28px; bottom: -78px;
+    font: 800 220px/1 Manrope, sans-serif;
+    color: rgba(39,76,155,.045); letter-spacing: -12px; user-select: none;
+  }
+  .overline { font: 700 11px/1 Manrope, sans-serif; letter-spacing: 2.2px; text-transform: uppercase; color: var(--blue); }
+  h1 { margin: 18px 0 14px; font-size: clamp(38px, 6vw, 68px); line-height: 1.12; letter-spacing: -2px; font-weight: 700; max-width: 760px; }
+  h1 em { font-style: normal; color: var(--blue); }
+  .dek { font-size: 18px; line-height: 2; color: #475467; max-width: 720px; margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; font-size: 12px; color: #475467; background: rgba(255,255,255,.66); }
+  .tag b { color: var(--ink); }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .toc a { font: 600 12px/1 Manrope, sans-serif; text-decoration: none; color: var(--ink); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+  .toc a:hover { background: var(--ink); color: white; }
+  .letter { padding: 0 56px 58px; }
+  .salutation {
+    border-top: 1px solid var(--line); padding-top: 28px; margin-top: 4px;
+    font-size: 16px; line-height: 2; color: #344054;
+  }
+  .section { padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .section:last-child { border-bottom: 0; padding-bottom: 0; }
+  .section-head { display: grid; grid-template-columns: 52px 1fr; gap: 18px; align-items: start; margin-bottom: 24px; }
+  .idx { font: 800 12px/1 Manrope, sans-serif; color: var(--gold); border: 1px solid rgba(185,139,62,.35); border-radius: 10px; padding: 10px; text-align: center; width: 44px; }
+  h2 { margin: 0; font-size: 30px; line-height: 1.35; letter-spacing: -.5px; }
+  .kicker { margin-top: 5px; color: var(--muted); font-size: 13px; }
+  .prose { font-size: 15px; line-height: 2.15; color: #344054; }
+  .prose p { margin: 0 0 16px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .callout {
+    margin-top: 22px; padding: 20px 22px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--blue-soft), rgba(255,255,255,.5));
+    border: 1px solid rgba(39,76,155,.16);
+  }
+  .callout strong { color: var(--blue); }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+  .stat { padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.72); }
+  .stat b { display: block; font: 800 34px/1 Manrope, sans-serif; letter-spacing: -1px; }
+  .stat span { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .timeline { display: grid; gap: 14px; }
+  .step { display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: start; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.66); }
+  .step .year { font: 800 13px/1 Manrope, sans-serif; color: var(--blue); padding-top: 4px; }
+  .step h3 { margin: 0 0 6px; font-size: 16px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .block { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.72); }
+  .block h3 { margin: 0 0 8px; font-size: 18px; }
+  .block p { margin: 0; color: var(--muted); line-height: 1.9; font-size: 14px; }
+  .block .label { font: 700 10px/1 Manrope, sans-serif; letter-spacing: 1.6px; color: var(--gold); margin-bottom: 12px; }
+  .ask-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .ask { border: 1px solid var(--line); border-radius: 15px; padding: 18px; background: rgba(255,255,255,.7); }
+  .ask b { display: block; margin-bottom: 6px; font-size: 15px; }
+  .ask span { color: var(--muted); font-size: 13px; line-height: 1.9; }
+  .links { display: grid; gap: 10px; }
+  .link { display: flex; justify-content: space-between; gap: 14px; align-items: center; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 15px 18px; background: rgba(255,255,255,.7); }
+  .link:hover { background: var(--blue-soft); border-color: rgba(39,76,155,.28); }
+  .link span:first-child { font-weight: 700; font-size: 14px; }
+  .link span:last-child { direction: ltr; font: 500 12px/1.5 Manrope, sans-serif; color: var(--blue); text-align: left; }
+  .sign { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .sign p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
+  .sign strong { display: block; margin-top: 14px; color: var(--ink); font-size: 16px; }
+  footer { padding: 20px 26px 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; text-align: center; }
+  @media (max-width: 760px) {
+    .page { margin: 10px auto; }
+    .paper { border-radius: 18px; }
+    .cover, .letter { padding-inline: 24px; }
+    .cover { padding-top: 42px; }
+    h2 { font-size: 25px; }
+    .duo, .ask-list, .stats { grid-template-columns: 1fr; }
+    .section-head { grid-template-columns: 42px 1fr; gap: 12px; }
+    .topbar { padding-inline: 16px; }
+  }
+  @media print {
+    body { background: white; }
+    body::before, .actions, .toc { display: none !important; }
+    .page { width: 100%; margin: 0; }
+    .paper { border: 0; box-shadow: none; border-radius: 0; }
+    .section { break-inside: avoid; }
+    a { color: inherit !important; }
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+<div class="page">
+  <div class="paper">
+    <div class="topbar">
       <div class="brand">
-        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7l9 5 9-5-9-5Z" stroke="white" stroke-width="1.7"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <div>جو أكاديمي <span style="color:var(--muted);font-weight:500">/ عرض تقديمي</span></div>
+        <div class="monogram">AJ</div>
+        <div>جو أكاديمي<span small>رسالة تقديمية من عبدالرحمن الجراح</span></div>
       </div>
-      <button class="print-btn" onclick="window.print()">طباعة / حفظ PDF</button>
-    </header>
-
-    <div class="hero">
-      <span class="eyebrow">◈ عرض تقديمي موجه إلى إدارة شركة جو أكاديمي</span>
-      <h1>عبدالرحمن نبيل محمد الجراح<br><span>رحلة طالب تقني من إربد</span></h1>
-      <p class="lead">طالب في الصف الثاني عشر (التوجيهي)، بدأ اهتمامه بالتقنية من الصف العاشر، وحوّل الفضول والتجربة الذاتية إلى مشاريع حقيقية يستخدمها الطلاب. أطمح إلى تطوير نفسي أكاديميًا وعمليًا ضمن بيئة تدعم الابتكار والتعلّم المستمر.</p>
-      <div class="meta">
-        <span class="chip">العمر: <b>17 عامًا</b></span>
-        <span class="chip">المدينة: <b>إربد</b></span>
-        <span class="chip">المرحلة: <b>ثاني عشر</b></span>
-        <span class="chip">الجامعة المستهدفة: <b>الحسين التقنية HTU</b></span>
+      <div class="actions">
+        <a class="btn" href="mailto:abdalrahmanjarrah94@gmail.com">راسلني</a>
+        <button class="btn" onclick="window.print()">حفظ PDF</button>
       </div>
-      <nav class="nav">
-        <a href="#story">البداية</a><a href="#madarik">مدارك جو</a><a href="#orbitx">OrbitX</a><a href="#goals">الأهداف</a><a href="#cooperation">مجالات التعاون</a><a href="#contact">التواصل</a>
-      </nav>
     </div>
 
-    <section id="story">
-      <div class="sec-title"><span class="num">01</span><h2>البداية مع التقنية</h2></div>
-      <div class="timeline">
-        <div class="item"><div class="dot">10</div><div><h3>الصف العاشر</h3><p>بدأت محاولات تعلّم الأدوات والتقنيات التي تحوّل الأفكار إلى مشاريع حقيقية، دون مسار واضح أو شخص متخصص يوجّهني.</p></div></div>
-        <div class="item"><div class="dot">11</div><div><h3>الصف الأول الثانوي</h3><p>استغلّمت وقت الفراغ في التعلّم الذاتي والتجربة: تطوير المواقع، قواعد البيانات، الذكاء الاصطناعي، والمتحكمات الإلكترونية.</p></div></div>
-        <div class="item"><div class="dot">∞</div><div><h3>من التجربة إلى المشاريع</h3><p>استعنت بأدوات الذكاء الاصطناعي لفهم التقنيات وتطوير الأفكار وتنفيذها، وانتقلت تدريجيًا من أفكار بسيطة إلى مشاريع فعلية فيها تحديات التطوير والإدارة وخدمة المستخدمين.</p></div></div>
+    <header class="cover">
+      <div class="overline">Academic Outreach · Irbid, Jordan</div>
+      <h1>طالب تقني<br><em>يبني مشاريعه</em> قبل أن يتخرج.</h1>
+      <p class="dek">رسالة قصيرة إلى إدارة جو أكاديمي عن رحلة تعلّم ذاتي بدأت من الصف العاشر، وتحوّلت إلى منصتين حقيقيتين تخدمان الطلاب: مدارك جو و OrbitX.</p>
+      <div class="meta">
+        <span class="tag"><b>17 عامًا</b></span>
+        <span class="tag"><b>إربد</b></span>
+        <span class="tag">الصف الثاني عشر — التوجيهي</span>
+        <span class="tag">الهدف: <b>HTU</b></span>
       </div>
-      <div class="note">الهدف النظامي: شركة تقنية ذات حضور عالمي، تنطلق من فكرة أبنيها وأطوّرها بتعلّم مستمر وخبرة عملية وبيئة تدعم الابتكار.</div>
-    </section>
+      <nav class="toc" aria-label="فهرس">
+        <a href="#begin">01 البداية</a>
+        <a href="#madarik">02 مدارك جو</a>
+        <a href="#orbitx">03 OrbitX</a>
+        <a href="#next">04 المرحلة القادمة</a>
+        <a href="#ask">05 التعاون</a>
+        <a href="#contact">06 التواصل</a>
+      </nav>
+    </header>
 
-    <section id="madarik">
-      <div class="sec-title"><span class="num">02</span><h2>مشروع مدارك جو</h2></div>
-      <div class="grid">
-        <div class="card"><div class="kicker">فكرة مشتركة</div><h3>منصة طلابية للتوجيهي</h3><p>بدأت بفكرة أسسها صديقي ك موقع بسيط، ثم تطورت بتعاون مستمر لإضافة ميزات وتحسين الخدمات، لتصبح منصة تضم أسئلة الكتب الوزارية لجيلي 2009 و2010 وخدمات تعليمية وتفاعلية أخرى.</p></div>
-        <div class="card"><div class="kicker">الأثر</div><h3>وصول حقيقي للطلاب</h3><div class="stat"><strong>14K+</strong><small>نقرة من بحث Google</small></div><div class="stat"><strong>100+</strong><small>طالب نشط في بعض الفترات</small></div></div>
-        <div class="card"><div class="kicker">التحدي</div><h3>مسؤولية كاملة بفريق صغير</h3><p>تطوير الموقع، متابعة المستخدمين، والدعم الفني كانا علينا نحن الاثنين فقط. أيام طويلة وصلت إلى 10 ساعات لمتابعة المشكلات وحلّها — تجربة متعبة لكنها علّمتني إدارة المشاريع وتحمل المسؤولية.</p></div>
-      </div>
-      <div class="note">الدرس المستفاد: نمو أي منصة يحتاج بنية تقنية وإدارية قادرة على مواكبة المستخدمين، وليس فقط فكرة جيدة.</div>
-    </section>
+    <main class="letter">
+      <div class="salutation">السادة إدارة شركة جو أكاديمي المحترمين،<br>تحية طيبة وبعد،</div>
 
-    <section id="orbitx">
-      <div class="sec-title"><span class="num">03</span><h2>مشروع OrbitX</h2></div>
-      <div class="split">
-        <div class="card"><div class="kicker">فكرة خاصة</div><h3>بيئة دراسية تفاعلية</h3><p>منصة تهدف لمساعدة الطلاب على الدراسة والاستمرار والالتزام من خلال أقسام وميزات مترابطة. الفكرة أكبر من مجرد موقع دراسة، وتصعب تلخيصها في رسالة؛ لذلك أفضّل عرضها عمليًا.</p></div>
-        <div class="card"><div class="kicker">التقدم</div><h3>مرحلة متقدمة قبل الإطلاق</h3><div class="stat"><strong>100+</strong><small>شخص جرّب المنصة قبل الإطلاق الرسمي</small></div><p style="margin-top:14px">ما زلت أعمل على تحسينها وتطويرها للوصول إلى المستوى الذي أطمح إليه.</p></div>
-      </div>
-    </section>
+      <section class="section" id="begin">
+        <div class="section-head"><div class="idx">01</div><div><h2>البداية: فضول صغير وتجارب كثيرة</h2><div class="kicker">Self-taught journey since grade 10</div></div></div>
+        <div class="prose">
+          <p>اسمي عبدالرحمن نبيل محمد الجراح. بدأ اهتمامي بالمجالات التقنية في الصف العاشر، حين كنت أحاول تعلّم الأدوات التي تساعدني على تحويل الأفكار التي تدور في ذهني إلى مشاريع حقيقية. لم يكن هناك مسار مرسّم أو مرشد متخصص، فاعتمدت على التجربة والخطأ، وعلى أدوات الذكاء الاصطناعي لفهم التقنيات وتطوير الأفكار وتنفيذها.</p>
+          <p>في الصف الأول الثانوي استغلّمت وقت الفراغ في التعلّم الذاتي: تطوير المواقع، قواعد البيانات، الذكاء الاصطناعي، والمتحكمات الإلكترونية. كنت في البداية لا أعرف ما هي قواعد البيانات، وأصبحت اليوم أفهم مفاهيم وتقنيات كثيرة كانت بعيدة عني، وانتقلت من محاولات بسيطة إلى مشاريع فيها تحديات التطوير والإدارة وخدمة المستخدمين.</p>
+        </div>
+        <div class="callout"><strong>الهدف النظامي:</strong> شركة تقنية ذات حضور عالمي، تنطلق من فكرة أبنيها وأطوّرها بتعلّم مستمر وخبرة عملية وبيئة مناسبة للابتكار.</div>
+      </section>
 
-    <section id="goals">
-      <div class="sec-title"><span class="num">04</span><h2>ما أطمح إليه</h2></div>
-      <div class="grid">
-        <div class="card"><div class="kicker">أكاديميًا</div><h3>HTU</h3><p>الالتحاق بجامعة الحسين التقنية، والحصول على توجيه أكاديمي وتقني يساعدني على الاستعداد والتعرّف على المسار المناسب والمهارات المطلوبة.</p></div>
-        <div class="card"><div class="kicker">عمليًا</div><h3>تطوير ذاتي مستمر</h3><p>الاستفادة من المواد التعليمية والمدربين، وفرص التدريب العملي في مجالات تقنية متنوعة.</p></div>
-        <div class="card"><div class="kicker">المشاريع</div><h3>نمو واستدامة</h3><p>تحويل مدارك جو و OrbitX إلى منصتين تخدمان أعدادًا أكبر من الطلاب، وتستمران في النمو والتحول مستقبلًا إلى مصدر دخل مستدام.</p></div>
-      </div>
-      <div class="note">التحديات الحالية: خبرة برمجية متخصصة لمراجعة الأكواد وتحسين الجودة، تطوير البنية التحتية والسيرفرات لتحمل عددًا أكبر من المستخدمين، تكاليف الخدمات والأدوات التقنية، وخبرة تسويقية لتوسيع الانتشار.</div>
-    </section>
+      <section class="section" id="madarik">
+        <div class="section-head"><div class="idx">02</div><div><h2>مدارك جو: منصة طلابية نشأت من فكرة صديق</h2><div class="kicker">Madarik Jo · Education platform</div></div></div>
+        <div class="prose">
+          <p>بدأ المشروع بفكرة أسسها صديقي ك موقع بسيط بعدد محدود من الصفحات، ثم قررنا العمل معًا وتطويره المستمر. أصبحت المنصة تقدّم خدمات تعليمية وتفاعلية لطلاب التوجيهي، من أبرزها أسئلة الكتب الوزارية لجيلي 2009 و2010.</p>
+          <p>وصلنا إلى عدد كبير من الطلاب عبر المعلمين ومجموعات Facebook وTelegram وحسابات التواصل الاجتماعي. لكن مع النمو ظهرت تحديات حقيقية: مسؤولية التطوير والمتابعة والدعم الفني كانت علينا نحن الاثنين فقط، وكنت أحيانًا أقضي ما يقارب عشر ساعات يوميًا أمام جهازي لمتابعة المستخدمين وحل مشكلاتهم. تجربة متعبة، لكنها علّمتني إدارة المشاريع وتحمل المسؤولية وأهمية البنية التقنية والإدارية.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>14K+</b><span>نقرة من نتائج بحث Google</span></div>
+          <div class="stat"><b>100+</b><span>طالب نشط في بعض الفترات</span></div>
+        </div>
+      </section>
 
-    <section id="cooperation">
-      <div class="sec-title"><span class="num">05</span><h2>مجالات التعاون</h2></div>
-      <div class="grid">
-        <div class="card"><div class="kicker">01</div><h3>التدريب والتطوير التقني</h3><p>فرص تدريب عملي في مجالات تقنية متعددة، والاستفادة من خبرات المهندسين والمختصين.</p></div>
-        <div class="card"><div class="kicker">02</div><h3>التوجيه الأكاديمي</h3><p>مساعدتي في الاستعداد للالتحاق بجامعة الحسين التقنية وتحديد المسار المناسب لتحقيق الهدف.</p></div>
-        <div class="card"><div class="kicker">03</div><h3>الدعم التقني للمشاريع</h3><p>مراجعة المشاريع وتطويرها، والمساعدة في توفير الموارد والأدوات والسيرفرات اللازمة لنموها.</p></div>
-        <div class="card"><div class="kicker">04</div><h3>التسويق والنمو</h3><p>الاستفادة من خبرات الشركة في التسويق وتطوير حسابات التواصل الاجتماعي واستراتيجيات زيادة الانتشار.</p></div>
-      </div>
-      <div class="note">هذه مجالات أتمنى أن تتاح لي فيها فرصة للتعاون، وليست شروطًا أو متطلبات. أنا منفتح على أي صيغة تعاون ترونها مناسبة.</div>
-    </section>
+      <section class="section" id="orbitx">
+        <div class="section-head"><div class="idx">03</div><div><h2>OrbitX: فكرة خاصة ما زلت أبنيها</h2><div class="kicker">Interactive study environment · Pre-launch</div></div></div>
+        <div class="duo">
+          <div class="block"><div class="label">THE IDEA</div><h3>بيئة دراسية تفاعلية</h3><p>منصة تهدف لمساعدة الطلاب على الدراسة والاستمرار والالتزام من خلال أقسام وميزات مترابطة. الفكرة أكبر من مجرد موقع دراسة، ولذلك أفضّل عرضها عمليًا بدل تلخيصها في رسالة.</p></div>
+          <div class="block"><div class="label">THE PROGRESS</div><h3>مرحلة متقدمة قبل الإطلاق</h3><p>استغرقت الفكرة أشهرًا من المحاولات والتجارب، ووصل أكثر من 100 شخص لتجربة المنصة قبل إطلاقها رسميًا. ما زلت أعمل على تحسينها للوصول إلى المستوى الذي أطمح إليه.</p></div>
+        </div>
+      </section>
 
-    <section id="contact">
-      <div class="sec-title"><span class="num">06</span><h2>التواصل والروابط</h2></div>
-      <div class="links">
-        <a class="link" href="mailto:abdalrahmanjarrah94@gmail.com"><span>البريد الإلكتروني</span><span>abdalrahmanjarrah94@gmail.com</span></a>
-        <a class="link" href="https://www.linkedin.com/in/abdalrahman-jarrah-46b410361" target="_blank" rel="noopener"><span>LinkedIn</span><span>linkedin.com/in/abdalrahman-jarrah-46b410361</span></a>
-        <a class="link" href="https://madrekjo.study/" target="_blank" rel="noopener"><span>مدارك جو</span><span>madrekjo.study</span></a>
-        <a class="link" href="https://orbitx.study/" target="_blank" rel="noopener"><span>OrbitX</span><span>orbitx.study</span></a>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <h3>في الختام</h3>
-        <p>أشكركم على تخصيص وقتكم للاطلاع على تجربتي وقراءة رسالتي، وأتمنى الحصول على فرصة لعرض مشاريعي والتحدث عن تفاصيلها واحتياجاتها بصورة أكبر، والتعرّف على إمكانية التعاون معكم. أؤمن أن لدي الكثير لأتعلمه وأقدمه، وأتمنى أن تكون هذه بداية لفرصة أستطيع من خلالها تطوير قدراتي وتحويل أفكاري ومشاريعي إلى إنجازات أكبر.</p>
-        <p style="margin-top:14px;color:white;font-weight:700">مع خالص الاحترام والتقدير،<br>عبدالرحمن نبيل محمد الجراح</p>
-      </div>
-    </section>
+      <section class="section" id="next">
+        <div class="section-head"><div class="idx">04</div><div><h2>المرحلة القادمة: HTU وتحويل المشاريع إلى نمو مستدام</h2><div class="kicker">Academic guidance · Technical growth</div></div></div>
+        <div class="prose">
+          <p>أرى أن جو أكاديمي قد تكون بيئة مناسبة أستطيع من خلالها الاستفادة من الخبرات والإمكانات، وأطمح إلى الالتحاق بجامعة الحسين التقنية (HTU). أحتاج توجيهًا أكاديميًا وتقنيًا يساعدني على الاستعداد لهذه الخطوة، وتحديد المسار والمهارات ينبغي أن أعمل على تطويرها، والاستفادة من المواد التعليمية والمدربين وفرص التدريب العملي.</p>
+          <p>على مستوى المشاريع، أعمل على تطوير مدارك جو و OrbitX لتحويلهما إلى منصتين قادرتين على خدمة أعداد أكبر من الطلاب، والاستمرار والنمو، والتحول مستقبلًا إلى مصدر دخل مستدام.</p>
+        </div>
+        <div class="callout"><strong>التحديات الحالية:</strong> مراجعة الأكواد وتحسين الجودة، تطوير البنية التحتية والسيرفرات، تكاليف الخدمات والأدوات، وخبرة تسويقية لتوسيع الانتشار.</div>
+      </section>
 
-    <footer>صفحة خاصة — غير مدرجة في تنقل الموقع أو محركات البحث · madrekjo.study/jo-academy/</footer>
+      <section class="section" id="ask">
+        <div class="section-head"><div class="idx">05</div><div><h2>مجالات التعاون التي أتمناها</h2><div class="kicker">Not conditions — open to any suitable format</div></div></div>
+        <div class="ask-list">
+          <div class="ask"><b>التدريب والتطوير التقني</b><span>فرص تدريب عملي في مجالات تقنية متعددة، والاستفادة من خبرات المهندسين والمختصين.</span></div>
+          <div class="ask"><b>التوجيه الأكاديمي</b><span>مساعدتي في الاستعداد لجامعة الحسين التقنية وتحديد المسار المناسب.</span></div>
+          <div class="ask"><b>الدعم التقني للمشاريع</b><span>مراجعة المشاريع وتطويرها، وتوفير الأدوات والسيرفرات أو دعم مناسب لنموها.</span></div>
+          <div class="ask"><b>التسويق والنمو</b><span>الاستفادة من خبرات الشركة في التسويق وبناء استراتيجيات انتشار أوسع.</span></div>
+        </div>
+        <div class="callout">لا أعتبر هذه الأمور شروطًا أو متطلبات محددة، بل مجالات أتمنى أن تتاح لي فيها فرصة للتعاون، وأنا منفتح على أي صيغة ترونها مناسبة.</div>
+      </section>
+
+      <section class="section" id="contact">
+        <div class="section-head"><div class="idx">06</div><div><h2>في الختام</h2><div class="kicker">Thank you for your time</div></div></div>
+        <div class="prose">
+          <p>أشكركم على تخصيص وقتكم لقراءة رسالتي، وأتمنى الحصول على فرصة لعرض مشاريعي والتحدث عن تفاصيلها واحتياجاتها بصورة أكبر. أؤمن أن لدي الكثير لأتعلمه وأقدمه، وأتمنى أن تكون هذه بداية لفرصة أستطيع من خلالها تحويل أفكاري ومشاريعي إلى إنجازات أكبر.</p>
+          <p>مع خالص الاحترام والتقدير،</p>
+        </div>
+        <div class="sign"><p>عبدالرحمن نبيل محمد الجراح</p><strong>abdalrahmanjarrah94@gmail.com</strong></div>
+        <div class="links" style="margin-top:22px">
+          <a class="link" href="https://www.linkedin.com/in/abdalrahman-jarrah-46b410361" target="_blank" rel="noopener"><span>LinkedIn</span><span>linkedin.com/in/abdalrahman-jarrah-46b410361</span></a>
+          <a class="link" href="https://madrekjo.study/" target="_blank" rel="noopener"><span>مدارك جو</span><span>madrekjo.study</span></a>
+          <a class="link" href="https://orbitx.study/" target="_blank" rel="noopener"><span>OrbitX</span><span>orbitx.study</span></a>
+        </div>
+      </section>
+    </main>
+    <footer>صفحة خاصة · غير مدرجة في تنقّل الموقع أو محركات البحث · madrekjo.study/jo-academy/</footer>
   </div>
+</div>
 </body>
 </html>
