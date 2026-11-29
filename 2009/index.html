@@ -16,6 +16,8 @@
 <meta name="keywords" content="جيل 2009, اختيار الحقل, مسارات 2009, مدارك جو, منصة تعليمية">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css?v=5">
+<link rel="stylesheet" href="../css/premium.css?v=1">
+<script src="/js/icons.js?v=1"></script>
 <style>
 body { background: var(--deep); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
 </style>
@@ -33,35 +35,39 @@ body { background: var(--deep); min-height: 100vh; display: flex; align-items: c
 <meta name="twitter:image" content="https://madrekjo.study/assets/images/logo.png">
 <meta name="twitter:url" content="https://madrekjo.study/2009/">
 </head>
-<body data-year="2009">
+<body data-year="2009" class="mk-field-select">
 
 <div class="stars" id="starsContainer"></div>
 
-<a href="/" class="back-landing-btn">← العودة للصفحة الرئيسية</a>
+<a href="/" class="back-landing-btn"><span data-icon="arrow-left"></span> العودة للصفحة الرئيسية</a>
 
 <div class="field-select-page">
-  <div class="field-select-title">👑 اختر حقل</div>
+  <div class="field-select-title"><span data-icon="crown"></span> اختر مسارك الدراسي</div>
   <div class="field-select-sub">اختر تخصصك الدراسي لتدخل إلى منصة 2009</div>
   <div class="field-select-grid">
-    <div class="field-select-card" onclick="openEntryModal('engineering')">
-      <span class="icon">💻</span>
+    <div class="field-select-card" onclick="openEntryModal('engineering')" role="button" tabindex="0">
+      <span class="icon"><span data-icon="monitor"></span></span>
       <div class="name">العلوم والتكنولوجيا والهندسة</div>
       <div class="sub">يا هلا في المهندس</div>
+      <span class="card-arrow"><span data-icon="arrow-left"></span></span>
     </div>
-    <div class="field-select-card" onclick="openEntryModal('health')">
-      <span class="icon">🏥</span>
+    <div class="field-select-card" onclick="openEntryModal('health')" role="button" tabindex="0">
+      <span class="icon"><span data-icon="heart-pulse"></span></span>
       <div class="name">صحي</div>
       <div class="sub">يا هلا بالصحي</div>
+      <span class="card-arrow"><span data-icon="arrow-left"></span></span>
     </div>
-    <div class="field-select-card" onclick="openEntryModal('humanities')">
-      <span class="icon">📖</span>
+    <div class="field-select-card" onclick="openEntryModal('humanities')" role="button" tabindex="0">
+      <span class="icon"><span data-icon="book-open"></span></span>
       <div class="name">العلوم الإنسانية والاجتماعية</div>
       <div class="sub">يا هلا فيك</div>
+      <span class="card-arrow"><span data-icon="arrow-left"></span></span>
     </div>
-    <div class="field-select-card" onclick="openEntryModal('business')">
-      <span class="icon">💼</span>
+    <div class="field-select-card" onclick="openEntryModal('business')" role="button" tabindex="0">
+      <span class="icon"><span data-icon="briefcase"></span></span>
       <div class="name">الأعمال</div>
       <div class="sub">يا هلا فيك</div>
+      <span class="card-arrow"><span data-icon="arrow-left"></span></span>
     </div>
   </div>
 </div>
@@ -116,6 +122,13 @@ const FIELDS = {
 
 let currentField = null;
 
+function iconHTML(value) {
+  return window.MadarekIcons ? window.MadarekIcons.resolve(value) : value;
+}
+function cleanLabel(value) {
+  return window.MadarekIcons ? window.MadarekIcons.stripEmoji(value) : value;
+}
+
 function openEntryModal(fieldKey) {
   currentField = fieldKey;
   document.getElementById('entryModal').classList.add('show');
@@ -131,12 +144,12 @@ function showStep1() {
   const f = FIELDS[currentField];
   document.getElementById('entryContent').innerHTML = `
     <div class="entry-step">
-      <span class="entry-field-icon">${f.icon}</span>
+      <span class="entry-field-icon">${iconHTML(f.icon)}</span>
       <div class="entry-field-name">${f.name}</div>
-      <div class="entry-question">🎯 شو المادة الاختيارية اللي اخترتها؟</div>
+      <div class="entry-question">${iconHTML('🎯')} شو المادة الاختيارية اللي اخترتها؟</div>
       <div class="entry-hint">هذي رح تكون مادتك الرابعة</div>
       <div class="entry-options">
-        ${f.electives.map(e => `<div class="entry-opt" onclick="selectElective('${e}')">${e}</div>`).join('')}
+        ${f.electives.map(e => `<div class="entry-opt" onclick="selectElective('${e}')">${iconHTML(e)}<span>${cleanLabel(e)}</span></div>`).join('')}
       </div>
       <div class="entry-note">اختر المادة اللي اخترتها في المدرسة</div>
     </div>
@@ -155,13 +168,13 @@ function showStep2() {
   const container = document.getElementById('entryContent');
   container.innerHTML = `
     <div class="entry-step">
-      <span class="entry-field-icon">${f.icon}</span>
+      <span class="entry-field-icon">${iconHTML(f.icon)}</span>
       <div class="entry-field-name">${f.name}</div>
-      <div style="font-size:0.8rem;color:var(--gold);margin-bottom:16px;opacity:0.7;">✅ ${selectedElective}</div>
-      <div class="entry-question">🏫 شو حاب تدخل تخصص يا بطل؟</div>
+      <div class="entry-selected">${iconHTML('✅')} ${cleanLabel(selectedElective)}</div>
+      <div class="entry-question">${iconHTML('🏫')} شو حاب تدخل تخصص يا بطل؟</div>
       <div class="entry-hint">اختر تخصصك الجامعي المستقبالي</div>
       <div class="entry-options">
-        ${f.majors.map(m => `<div class="entry-opt" onclick="selectMajor('${m}')">${m}</div>`).join('')}
+        ${f.majors.map(m => `<div class="entry-opt" onclick="selectMajor('${m}')">${iconHTML('graduation')}<span>${m}</span></div>`).join('')}
       </div>
       <div class="entry-note">تقدر تغير المادة الاختيارية من داخل الصفحة لاحقاً</div>
     </div>
@@ -175,7 +188,7 @@ function selectMajor(major) {
     <div class="entry-step">
       <div class="entry-loading">
         <div class="entry-spinner"></div>
-        <div class="entry-loading-text">🤖 تجهيز صفحتك الشخصية...</div>
+        <div class="entry-loading-text">${iconHTML('🤖')} تجهيز صفحتك الشخصية...</div>
         <div class="entry-loading-sub">${f.greeting}</div>
       </div>
     </div>
@@ -198,9 +211,17 @@ function selectMajor(major) {
   }, 1200);
 }
 
-// Allow ESC to close modal
+// Allow ESC to close modal and Enter/Space to open a field card
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeEntryModal();
+});
+document.querySelectorAll('.field-select-card').forEach(function(card) {
+  card.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      card.click();
+    }
+  });
 });
 // Close on overlay click
 document.getElementById('entryModal').addEventListener('click', function(e) {
@@ -223,6 +244,6 @@ document.getElementById('entryModal').addEventListener('click', function(e) {
   }
 })();
 </script>
-<script src="../js/main.js?v=4"></script>
+<script src="../js/main.js?v=5"></script>
 </body>
 </html>

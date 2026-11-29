@@ -16,6 +16,8 @@
 <meta name="keywords" content="جيل 2010, مواد مشتركة, امتحانات, مدارك جو">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css?v=5">
+<link rel="stylesheet" href="../css/premium.css?v=1">
+<script src="/js/icons.js?v=1"></script>
 <link rel="canonical" href="https://madrekjo.study/2010/">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/images/logo.png?v=2">
 <link rel="apple-touch-icon" href="/assets/icons/icon-512.png?v=2">
@@ -37,10 +39,10 @@
 <div id="sharedTopbar" class="topbar-shared">
   <div class="topbar-right">
     <button class="hamburger" onclick="toggleSidebar()"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line"></div></button>
-    <div class="topbar-title">🎓 2010 · المواد المشتركة</div>
+    <div class="topbar-title"><span data-icon="graduation"></span> 2010 · المواد المشتركة</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
-    <button onclick="goBack()" class="back-btn">← العودة</button>
+    <button onclick="goBack()" class="back-btn"><span data-icon="arrow-left"></span> العودة</button>
   </div>
 </div>
 
@@ -48,8 +50,8 @@
 
 <div class="sidebar" id="sidebar">
   <div class="sidebar-header">
-    <span class="sidebar-logo">🎓 مدارك جو</span>
-    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    <span class="sidebar-logo"><span data-icon="graduation"></span> مدارك جو</span>
+    <button class="sidebar-close" onclick="closeSidebar()"><span data-icon="x-circle"></span></button>
   </div>
   <div class="sidebar-content" id="sidebarContent"></div>
 </div>
@@ -57,7 +59,7 @@
 <div class="hero-2009">
   <div style="margin:0 0 16px;font-size:1.05rem;color:var(--gold);font-weight:700" id="welcomeMsg2010"></div>
   <div class="advice-wrap">
-    <div class="advice-icon" id="adviceIcon">💡</div>
+    <div class="advice-icon" id="adviceIcon"><span data-icon="lightbulb"></span></div>
     <div class="advice-quote" id="dailyAdvice"></div>
   </div>
   <div class="year-pill">2010 · المواد المشتركة</div>
@@ -65,21 +67,21 @@
 </div>
 <div id="chatDisabledModal" class="chat-disabled-modal">
   <div class="chat-disabled-card">
-    <div class="icon">🔒</div>
+    <div class="icon"><span data-icon="lock"></span></div>
     <h3>تم إلغاء تنشيط الدردشة</h3>
-    <p>تم إيقاف قسم الدردشة الدراسية مؤقتاً.<br>سيتم إعادة تنشيطه بعد انتهاء الامتحانات النهائية.<br>نتمنى لكم التوفيق والنجاح! 🎓</p>
+    <p>تم إيقاف قسم الدردشة الدراسية مؤقتاً.<br>سيتم إعادة تنشيطه بعد انتهاء الامتحانات النهائية.<br>نتمنى لكم التوفيق والنجاح!</p>
     <button onclick="closeChatDisabledModal()">فهمت</button>
   </div>
 </div>
 
 <div id="fullViewer">
   <div>
-    <button onclick="closeViewer()">← رجوع</button>
+    <button onclick="closeViewer()"><span data-icon="arrow-left"></span> رجوع</button>
     <div id="viewerTitle"></div>
     <div id="viewerSpinner"></div>
   </div>
   <div id="iframeError">
-    <div>🔒</div>
+    <div><span data-icon="lock"></span></div>
     <div>هذا الموقع لا يسمح بالعرض المدمج</div>
     <div>بعض المواقع تمنع عرضها داخل صفحات أخرى لأسباب أمنية.<br>يمكنك فتحه في تبويب جديد بدلاً من ذلك.</div>
     <button onclick="openInNewTabFromError()">↗ فتح في تبويب جديد</button>
@@ -151,12 +153,12 @@ window.SIDEBAR_LINKS = [
   }
 })();
 </script>
-<script src="../js/main.js?v=4"></script>
+<script src="../js/main.js?v=5"></script>
 
 <script>
 function setWelcomeMsg(name) {
   var el = document.getElementById('welcomeMsg2010');
-  if (el) el.textContent = '👋 مرحبا بك يا ' + name;
+  if (el) el.textContent = 'مرحبا بك يا ' + name;
 }
 
 (function() {
