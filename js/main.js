@@ -19,14 +19,6 @@
 // Detect mode
 const IS_LANDING = !!document.getElementById('landing');
 
-// أيقونات SVG موحّدة (بدل الإيموجيات) — ترجع نص إذا لم تُحمّل مكتبة الأيقونات
-function mkIcon(value, cls) {
-  return window.MadarekIcons ? window.MadarekIcons.resolve(value, cls) : (value || '');
-}
-function mkLabel(text) {
-  return window.MadarekIcons ? window.MadarekIcons.stripEmoji(text) : text;
-}
-
 // ---------- FAQ ----------
 function toggleFaq(el) { el.classList.toggle('open'); }
 
@@ -59,7 +51,7 @@ function renderSidebar() {
   if (!container || !window.SIDEBAR_LINKS) return;
   let html = '';
   for (const group of window.SIDEBAR_LINKS) {
-    html += `<div class="sidebar-group-title">${mkLabel(group.group)}</div>`;
+    html += `<div class="sidebar-group-title">${group.group}</div>`;
     if (group.items && group.items.length > 0) {
       for (const item of group.items) {
         const type = item.type || 'iframe';
@@ -68,10 +60,10 @@ function renderSidebar() {
         else if (type === 'external') attrs += ` data-url="${item.url}"`;
         else if (type === 'action') attrs += ` data-action="${item.action}"`;
         const badge = item.badge ? ` <span class="sidebar-badge">${item.badge}</span>` : '';
-        html += `<div class="sidebar-link" ${attrs}><span class="sidebar-link-icon">${mkIcon(item.icon)}</span><span class="sidebar-link-text">${mkLabel(item.text)}</span>${badge}</div>`;
+        html += `<div class="sidebar-link" ${attrs}><span class="sidebar-link-icon">${item.icon}</span><span class="sidebar-link-text">${item.text}</span>${badge}</div>`;
       }
     } else {
-      html += `<div class="sidebar-empty">${mkIcon('📌')} سيتم إضافة المحتوى قريباً</div>`;
+      html += `<div class="sidebar-empty">📌 سيتم إضافة المحتوى قريباً</div>`;
     }
   }
   container.innerHTML = html;
@@ -290,7 +282,7 @@ function showDailyAdvice() {
   const iconEl = document.getElementById('adviceIcon');
   if (!quoteEl) return;
   const i = Math.floor(Math.random() * ADVICES.length);
-  if (iconEl) iconEl.innerHTML = mkIcon(ADVICES[i].icon);
+  if (iconEl) iconEl.textContent = ADVICES[i].icon;
   quoteEl.textContent = ADVICES[i].text;
 }
 
@@ -360,7 +352,7 @@ function showToast(message, type, duration, actions) {
   const t = document.createElement('div');
   t.className = 'toast toast-' + (type || 'info');
   const icons = { info: '💡', success: '✅', warn: '⚠️', error: '❌', social: '📸' };
-  let html = '<span class="toast-icon">' + mkIcon(icons[type] || '💡') + '</span><span>' + message + '</span>';
+  let html = '<span class="toast-icon">' + (icons[type] || '💡') + '</span><span>' + message + '</span>';
   if (actions && actions.length) {
     html += '<span class="toast-actions">';
     for (let i = 0; i < actions.length; i++) {
@@ -479,7 +471,7 @@ function startOnboarding(steps, doneKey) {
     if (hasNext) btns += '<button class="onb-next">التالي ←</button>';
     else btns += '<button class="onb-next">ممتاز! ✓</button>';
     inner.innerHTML =
-      '<div class="onb-tooltip-icon">' + mkIcon(step.icon || '💡') + '</div>' +
+      '<div class="onb-tooltip-icon">' + (step.icon || '💡') + '</div>' +
       '<div class="onb-tooltip-title">' + step.title + '</div>' +
       '<div class="onb-tooltip-desc">' + step.desc + '</div>' +
       (step.extra || '') +
@@ -590,14 +582,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (localStorage.getItem('madrekjo_guide_sections')) return;
     if (!document.querySelector('.hamburger')) return;
     setTimeout(function() {
-      showToast('اضغط على زر القائمة بالأعلى لاستكشاف المنصة', 'info', 5000);
+      showToast('👋 اضغط على زر القائمة (☰) بالأعلى لاستكشاف المنصة', 'info', 5000);
     }, 1100);
     setTimeout(function() {
       startOnboarding([
         {
           icon: '📂',
           title: 'افتح القائمة الجانبية',
-          desc: 'اضغط على زر القائمة بالأعلى لفتح كل الأقسام والمواد.',
+          desc: 'اضغط على زر القائمة (☰) بالأعلى لفتح كل الأقسام والمواد.',
           target: '.hamburger',
           tooltipPos: 'bottom',
           autoAdvance: '.hamburger',

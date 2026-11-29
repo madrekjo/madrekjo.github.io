@@ -16,8 +16,6 @@
 <meta name="keywords" content="الهندسة, علوم الحاسوب, جيل 2009, مسار هندسي, مدارك جو">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css?v=5">
-<link rel="stylesheet" href="../css/premium.css?v=1">
-<script src="/js/icons.js?v=1"></script>
 <style>
 :root {
   --deep: #0a1420;
@@ -101,35 +99,35 @@ body::before {
 <div id="sharedTopbar" class="topbar-shared">
   <div class="topbar-right">
     <button class="hamburger" onclick="toggleSidebar()"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line"></div></button>
-    <div class="topbar-title"><span data-icon="monitor"></span> علوم وتكنولوجيا</div>
+    <div class="topbar-title">💻 علوم وتكنولوجيا</div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
-    <a href="/2009/" class="change-field-btn" onclick="window.MadarekSession && MadarekSession.save({ generation: document.body.dataset.year });"><span data-icon="refresh"></span> تغيير المسار</a>
+    <a href="/2009/" class="change-field-btn" onclick="window.MadarekSession && MadarekSession.save({ generation: document.body.dataset.year });">🔄 تغيير المسار</a>
     <button onclick="goBack()" class="back-btn">←</button>
   </div>
 </div>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 <div class="sidebar" id="sidebar">
   <div class="sidebar-header">
-    <span class="sidebar-logo"><span data-icon="monitor"></span> مدارك جو</span>
-    <button class="sidebar-close" onclick="closeSidebar()"><span data-icon="x-circle"></span></button>
+    <span class="sidebar-logo">💻 مدارك جو</span>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
   </div>
   <div class="sidebar-content" id="sidebarContent"></div>
 </div>
 
 <div class="hero-2009">
-  <div class="field-greeting"><span data-icon="monitor"></span> يا هلا في المهندس</div>
+  <div class="field-greeting">💻 يا هلا في المهندس</div>
   <div style="margin:-8px 0 16px;font-size:1.05rem;color:var(--gold);font-weight:700" id="welcomeMsg"></div>
-  <script>(function(){var p=new URLSearchParams(window.location.search);document.getElementById('welcomeMsg').textContent='مرحبا يا '+(p.get('name')||'زائر');})();</script>
+  <script>(function(){var p=new URLSearchParams(window.location.search);document.getElementById('welcomeMsg').textContent='👋 مرحبا يا '+(p.get('name')||'زائر');})();</script>
   <div class="advice-wrap">
-    <div class="advice-icon" id="adviceIcon"><span data-icon="lightbulb"></span></div>
+    <div class="advice-icon" id="adviceIcon">💡</div>
     <div class="advice-quote" id="dailyAdvice"></div>
   </div>
   <div class="year-pill">2009 · العلوم والتكنولوجيا والهندسة</div>
 
   <div class="chosen-info" id="chosenInfo"></div>
 
-  <p class="hero-hint" style="margin-top:20px;"><span data-icon="folder"></span> روح ع القائمة الجانبية عشان تفتح موادك</p>
+  <p class="hero-hint" style="margin-top:20px;">📂 روح ع القائمة الجانبية عشان تفتح موادك</p>
 </div>
 
 <section class="exam-countdown" id="exam-countdown" aria-label="العد التنازلي للامتحانات">
@@ -179,7 +177,7 @@ body::before {
       <div class="ec-unit seconds"><span class="ec-num" id="ec-seconds">--</span><span class="ec-label">ثانية</span></div>
     </div>
     <div class="ec-elapsed" id="ec-elapsed"></div>
-      <div class="ec-done" id="ec-done">وصلنا لشهر الامتحانات — بالتوفيق!</div>
+      <div class="ec-done" id="ec-done">🔥 وصلنا لشهر الامتحانات — بالتوفيق! 🔥</div>
     <div class="ec-footer" id="ec-footer">
       <a class="ec-cta" href="#year-section" onclick="event.preventDefault();var el=document.getElementById('year-section');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});">ابدأ الدراسة الآن</a>
       <span class="ec-note">الوقت ما برجع... ابدأ من اليوم.</span>
@@ -208,9 +206,9 @@ body::before {
 
 <div id="chatDisabledModal" class="chat-disabled-modal">
   <div class="chat-disabled-card">
-    <div class="icon"><span data-icon="lock"></span></div>
+    <div class="icon">🔒</div>
     <h3>تم إلغاء تنشيط الدردشة</h3>
-    <p>تم إيقاف قسم الدردشة الدراسية مؤقتاً.<br>سيتم إعادة تنشيطه بعد انتهاء الامتحانات النهائية.<br>نتمنى لكم التوفيق والنجاح!</p>
+    <p>تم إيقاف قسم الدردشة الدراسية مؤقتاً.<br>سيتم إعادة تنشيطه بعد انتهاء الامتحانات النهائية.<br>نتمنى لكم التوفيق والنجاح! 🎓</p>
     <button onclick="closeChatDisabledModal()">فهمت</button>
   </div>
 </div>
@@ -221,7 +219,7 @@ body::before {
     <div id="viewerSpinner"></div>
   </div>
   <div id="iframeError">
-    <div><span data-icon="lock"></span></div>
+    <div>🔒</div>
     <div>هذا الموقع لا يسمح بالعرض المدمج</div>
     <div>بعض المواقع تمنع عرضها داخل صفحات أخرى لأسباب أمنية.<br>يمكنك فتحه في تبويب جديد بدلاً من ذلك.</div>
     <button onclick="openInNewTabFromError()">↗ فتح في تبويب جديد</button>
@@ -300,7 +298,7 @@ if (preselectedElective) {
     if (b.dataset.subject === preselectedElective) b.classList.add('active');
   });
   const el = document.getElementById('selectedElective');
-  if (el) el.textContent = (window.MadarekIcons ? MadarekIcons.stripEmoji(preselectedElective) : preselectedElective);
+  if (el) el.textContent = '✅ ' + preselectedElective;
 }
 
 window.SIDEBAR_LINKS = buildSemesterLinks(selectedElective);
@@ -310,10 +308,10 @@ if (preselectedElective || preselectedMajor) {
   if (info) {
     let html = '';
     if (preselectedElective) {
-      html += `<div class="chosen-badge"><span class="label"><span data-icon="target"></span> اختياري</span><span class="value">${window.MadarekIcons ? MadarekIcons.stripEmoji(preselectedElective) : preselectedElective}</span></div>`;
+      html += `<div class="chosen-badge"><span class="label">🎯 اختياري</span><span class="value">${preselectedElective}</span></div>`;
     }
     if (preselectedMajor) {
-      html += `<div class="chosen-badge"><span class="label"><span data-icon="school"></span> تخصص</span><span class="value">${preselectedMajor}</span></div>`;
+      html += `<div class="chosen-badge"><span class="label">🏫 تخصص</span><span class="value">${preselectedMajor}</span></div>`;
     }
     info.innerHTML = html;
   }
@@ -329,7 +327,7 @@ setTimeout(function() {
 }, 0);
 </script>
 <script src="../js/session.js?v=3"></script>
-<script src="../js/main.js?v=5"></script>
+<script src="../js/main.js?v=4"></script>
 <script>
 (function() {
   try {
