@@ -2016,7 +2016,7 @@ async function handleAchFunction(request, env, name) {
         });
       } else if (action === "get_protected_super_admin") {
         const protectedEmails = ["abdalrahmanjarrah94@gmail.com", "abdalrhmanmaaith24@gmail.com"];
-        const listed = await adminRest("users?page=1&perPage=1000").catch(() => ({}));
+        const listed = await adminRest("users?page=1&per_page=1000").catch(() => ({}));
         const users = Array.isArray(listed) ? listed : listed?.users || [];
         const userIds = users
           .filter((u) => protectedEmails.includes(String(u.email || "").toLowerCase()))
