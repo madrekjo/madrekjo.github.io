@@ -5,7 +5,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const ACHIEVEMENT_AUTH_BASE = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
+const ACHIEVEMENT_AUTH_BASE = "https://ugpqavdyvtsahgnurpmn.supabase.co";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
@@ -16,7 +16,7 @@ function json(body: unknown, status = 200) {
 async function verifyAchievementEmail(token: string, email: string): Promise<boolean> {
   try {
     const res = await fetch(`${ACHIEVEMENT_AUTH_BASE}/auth/v1/user`, {
-      headers: { Authorization: `Bearer ${token}`, apikey: "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY" },
+      headers: { Authorization: `Bearer ${token}`, apikey: "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9" },
     });
     if (!res.ok) return false;
     const data = await res.json();

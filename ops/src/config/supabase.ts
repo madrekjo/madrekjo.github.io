@@ -13,8 +13,8 @@ export const SUPABASE_PROJECTS = {
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcnpzbGxoZGN2eWtvaXNpc295Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxNTk1MTQsImV4cCI6MjEwMzczNTUxNH0.mkUzwPtybHXW8PD1dpfUQxPhqsu1ZpjVaC1taaOkhr4",
   },
   achievement: {
-    url: "https://itflhfhsfzrdfpxvlzrv.supabase.co",
-    anonKey: "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY",
+    url: "https://ugpqavdyvtsahgnurpmn.supabase.co",
+    anonKey: "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9",
   },
 } as const;
 

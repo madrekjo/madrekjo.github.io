@@ -9,6 +9,6 @@ export const SSO_TARGET = "/chat/";
 
 // مشروع الإنجاز (achievement) — المشروع الشقيق المستخدم لإنشاء جلسته عند تسجيل الدخول الموحد.
 // لا ننقل أي أسرار هنا؛ هذه القيم publishable/anon عامة.
-export const SIBLING_SUPABASE_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
+export const SIBLING_SUPABASE_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
 export const SIBLING_SUPABASE_ANON_KEY =
-  "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
+  "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";

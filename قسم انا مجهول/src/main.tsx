@@ -9,9 +9,9 @@ import { sliceForAnonProject, readSsoPayload, SSO_KEY, type SsoPayload } from ".
 // القسم بلا جلسة anon (مثل الدخول برمز الدعوة من تطبيق الإنجاز مباشرة أو من
 // /login/ قبل تجهيز الأقسام) حتى لا يُطلب من المستخدم «سجّل الدخول» عند
 // التعليق أو الإعجاب.
-const ACH_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
-const ACH_PUBLISHABLE_KEY = "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
-const ACH_PROJECT_REF = "itflhfhsfzrdfpxvlzrv";
+const ACH_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
+const ACH_PUBLISHABLE_KEY = "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
+const ACH_PROJECT_REF = "ugpqavdyvtsahgnurpmn";
 
 async function hasValidSession(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();

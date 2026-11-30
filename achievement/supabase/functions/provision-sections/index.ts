@@ -31,9 +31,9 @@ function json(body: unknown, status = 200) {
 function achAnonKey(): string {
   try {
     return Deno.env.get("ACHIEVEMENT_ANON_KEY") ||
-      "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
+      "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
   } catch {
-    return "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
+    return "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
   }
 }
 

@@ -15,7 +15,7 @@
 
 const CHAT_URL = "https://biabdoatwfteqwgjdxzc.supabase.co";
 const ANON_URL = "https://dqrzsllhdcvykoisisoy.supabase.co";
-const ACHIEVEMENT_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
+const ACHIEVEMENT_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
 
 const SESSION_TTL = 60 * 60 * 1000; // ساعة
 const DEFAULT_ALLOWED_ORIGIN = "https://madrekjo.github.io,https://madrekjo.study";
@@ -472,7 +472,7 @@ async function dispatch(svc, action, params) {
     case "delete_chat_message":
       return supabaseRequest(svc, "DELETE", "chat_messages", undefined, eq("id", params.id));
 
-    /* ====================== ACHIEVEMENT (itflhfhsfzrdfpxvlzrv) ====================== */
+    /* ====================== ACHIEVEMENT (ugpqavdyvtsahgnurpmn) ====================== */
 
     /* --- support messages --- */
     case "mark_messages_read":

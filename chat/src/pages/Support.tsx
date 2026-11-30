@@ -39,9 +39,9 @@ import { compressImage } from "@/lib/mediaCompression";
  * الصفحة تعمل بدونها (تعرض تنبيهًا بدل الانهيار).
  * ============================================================ */
 
-const ACHIEVEMENT_SUPABASE_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
+const ACHIEVEMENT_SUPABASE_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
 const ACHIEVEMENT_SUPABASE_KEY =
-  "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
+  "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
 const SSO_BASE = "https://madrekjo-sso.madrekjo.workers.dev";
 const SSO_TARGET = "/achievement/";
 const SUPPORT_BUCKET = "support-media";

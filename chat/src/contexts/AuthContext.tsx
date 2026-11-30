@@ -735,7 +735,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         "sb-biabdoatwfteqwgjdxzc-auth-token"
       );
       localStorage.removeItem(
-        "sb-itflhfhsfzrdfpxvlzrv-auth-token"
+        "sb-ugpqavdyvtsahgnurpmn-auth-token"
       );
     } catch {
       /* ignore */

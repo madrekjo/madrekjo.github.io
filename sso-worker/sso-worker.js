@@ -55,8 +55,8 @@ const SECTIONS = [
     supabaseUrl: "https://romocwtqzdnovfgtmwzb.supabase.co",
     anonKey: "sb_publishable_FxIiY1SHBKXkoByvKu0-Jg_msr2Qd45" },
   { target: "/achievement/", key: "achievement", name: "الإنجاز", status: "active",
-    supabaseUrl: "https://itflhfhsfzrdfpxvlzrv.supabase.co",
-    anonKey: "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY" },
+    supabaseUrl: "https://ugpqavdyvtsahgnurpmn.supabase.co",
+    anonKey: "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9" },
   { target: "/anon/", key: "anon", name: "أنا مجهول", status: "active",
     supabaseUrl: "https://jmucsccdxxizvqtkyieq.supabase.co",
     anonKey: "sb_publishable_9z430osiEJbuJ2vaENWixw_hHCUGb0L" },
@@ -1529,6 +1529,84 @@ async function handleSession(
    Main
    ========================================================= */
 
+// التحقق من رمز الدعوة مباشرة عبر service role (بدون الحاجة لنشر Edge Function).
+// إن لم يتوفّر السرّ في بيئة الوركر، نرجع لاستدعاء دالة code-login القديمة.
+async function achievementCodeLogin(env, code, email, ip) {
+  const base = env.ACHIEVEMENT_SUPABASE_URL;
+  const svc = env.ACHIEVEMENT_SERVICE_ROLE_KEY;
+  if (!base || !svc) return null;
+
+  const headers = {
+    apikey: svc,
+    Authorization: `Bearer ${svc}`,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  const rpc = async (name, body) => {
+    const r = await fetch(`${base}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    return r.json();
+  };
+
+  const allowed = await rpc("register_code_attempt", {
+    p_key: ip || "unknown",
+    p_max: 10,
+    p_window_seconds: 600,
+  });
+  if (allowed === false) return { error: "too_many_attempts" };
+
+  const val = await rpc("validate_access_code", { p_code: code });
+  if (!val?.valid) {
+    const reasons = {
+      not_found: "wrong_code",
+      expired: "code_expired",
+      used_up: "code_used_up",
+    };
+    return { error: reasons[val?.reason] || "code_invalid" };
+  }
+
+  const accounts = await rpc("invited_accounts_for_code", { p_code: code });
+  const list = Array.isArray(accounts) ? accounts : [];
+  if (list.length === 0) {
+    return { ok: true, mode: "signup", message: val?.message || "" };
+  }
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let target = null;
+  if (email && EMAIL_RE.test(String(email))) {
+    const norm = String(email).trim().toLowerCase();
+    target = list.find((a) => (a.email || "").toLowerCase() === norm) || null;
+    if (!target) return { error: "email_mismatch" };
+  } else if (list.length === 1) {
+    target = list[0];
+  } else {
+    return { ok: true, mode: "choose", count: list.length };
+  }
+  if (!target?.email) return { error: "account_missing_email" };
+
+  const lr = await fetch(`${base}/auth/v1/admin/generate_link`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ type: "magiclink", email: target.email }),
+  });
+  if (!lr.ok) return { error: "link_failed" };
+  const ld = await lr.json().catch(() => null);
+  const token = ld?.properties?.hashed_token || ld?.hashed_token || null;
+  if (!token) return { error: "link_failed" };
+
+  return {
+    ok: true,
+    mode: "login",
+    name: target.name || "",
+    email: target.email,
+    token_hash: token,
+  };
+}
+
 async function handleCodeLogin(request, env) {
   const url = new URL(request.url);
 
@@ -1548,25 +1626,33 @@ async function handleCodeLogin(request, env) {
     );
   }
 
-  // تحقق من الرمز عبر دالة الإنجاز (Edge Function)
+  // تحقق من الرمز: مباشرة عبر service role، مع رجوع احتياطي إلى Edge Function.
   let data = null;
+  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   try {
-    const res = await fetch(
-      `${env.ACHIEVEMENT_SUPABASE_URL}/functions/v1/code-login`,
-      {
-        method: "POST",
-        headers: {
-          apikey: env.ACHIEVEMENT_ANON_KEY,
-          Authorization: `Bearer ${env.ACHIEVEMENT_ANON_KEY}`,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ code, email }),
-      }
-    );
-    data = await res.json().catch(() => null);
+    data = await achievementCodeLogin(env, code, email, ip);
   } catch (err) {
-    console.error("[sso][code-login] edge function call failed:", err);
+    console.error("[sso][code-login] inline check failed:", err);
+  }
+  if (!data) {
+    try {
+      const res = await fetch(
+        `${env.ACHIEVEMENT_SUPABASE_URL}/functions/v1/code-login`,
+        {
+          method: "POST",
+          headers: {
+            apikey: env.ACHIEVEMENT_ANON_KEY,
+            Authorization: `Bearer ${env.ACHIEVEMENT_ANON_KEY}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ code, email }),
+        }
+      );
+      data = await res.json().catch(() => null);
+    } catch (err) {
+      console.error("[sso][code-login] edge function call failed:", err);
+    }
   }
 
   // رمز جديد (لا حساب) أو اختيار إيميل → صفحة الدخول (signup/disambiguation)

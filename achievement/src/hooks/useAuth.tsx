@@ -97,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     await achievementSupabase.auth.signOut();
-    try { localStorage.removeItem("sb-itflhfhsfzrdfpxvlzrv-auth-token"); } catch { /* ignore */ }
+    try { localStorage.removeItem("sb-ugpqavdyvtsahgnurpmn-auth-token"); } catch { /* ignore */ }
     // تنظيف بقايا جلسة الدردشة القديمة إن وُجدت (الدردشة اختيارية الآن).
     try { localStorage.removeItem("sb-biabdoatwfteqwgjdxzc-auth-token"); } catch { /* ignore */ }
   };

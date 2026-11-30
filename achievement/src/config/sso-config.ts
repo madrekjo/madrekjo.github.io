@@ -7,5 +7,5 @@ export const SSO_AUTH_BASE_URL = "https://madrekjo-sso.madrekjo.workers.dev";
 
 export const SSO_TARGET = "/achievement/";
 
-export const SIBLING_SUPABASE_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
-export const SIBLING_SUPABASE_ANON_KEY = "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
+export const SIBLING_SUPABASE_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
+export const SIBLING_SUPABASE_ANON_KEY = "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";

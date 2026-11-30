@@ -33,7 +33,7 @@ export function sectionList(): SectionProv[] {
     { key: "sutur", url: "https://cfwnarueaparjbetagpi.supabase.co", service: envGet("SUTUR_SERVICE_ROLE_KEY") },
     { key: "ajr", url: AJR_URL, service: envGet("AJR_SERVICE_ROLE_KEY") },
     { key: "talaawat", url: AJR_URL, service: envGet("AJR_SERVICE_ROLE_KEY") },
-    { key: "achievement", url: "https://itflhfhsfzrdfpxvlzrv.supabase.co", service: envGet("ACHIEVEMENT_SERVICE_ROLE_KEY") },
+    { key: "achievement", url: "https://ugpqavdyvtsahgnurpmn.supabase.co", service: envGet("ACHIEVEMENT_SERVICE_ROLE_KEY") },
   ];
 }
 
