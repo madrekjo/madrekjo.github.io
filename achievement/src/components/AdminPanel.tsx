@@ -8,9 +8,10 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "./ui/dialog";
-import { Loader2, Trash2, Users, MessageCircle, RotateCcw, Inbox, Shield, ShieldOff, Sparkles, Pencil, Search, X, UserRoundSearch } from "lucide-react";
+import { Loader2, Trash2, Users, MessageCircle, RotateCcw, Inbox, Shield, ShieldOff, Sparkles, Pencil, Search, X, UserRoundSearch, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { matchesSearch } from "@/lib/search";
+import { AdminAccessCodes } from "./AdminAccessCodes";
 
 type RoleFilter = "all" | "admin" | "creator";
 
@@ -29,6 +30,7 @@ export const AdminPanel = () => {
   const [renaming, setRenaming] = useState(false);
   const [userSearch, setUserSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [showCodes, setShowCodes] = useState(false);
 
   // Load all admin user_ids
   const { data: adminIds = [] } = useQuery({
@@ -221,6 +223,15 @@ export const AdminPanel = () => {
             size="sm"
             variant="outline"
             className="gap-1"
+            onClick={() => setShowCodes((v) => !v)}
+          >
+            <KeyRound className="h-4 w-4" />
+            رموز الدخول
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1"
             onClick={() => navigate("/admin/messages")}
           >
             <Inbox className="h-4 w-4" />
@@ -237,6 +248,12 @@ export const AdminPanel = () => {
           </Button>
         </div>
       </div>
+
+      {showCodes && (
+        <div className="mb-5 rounded-2xl border bg-card p-3">
+          <AdminAccessCodes />
+        </div>
+      )}
 
       {/* شريط البحث والتصفية */}
       <div className="mb-4 space-y-2">
