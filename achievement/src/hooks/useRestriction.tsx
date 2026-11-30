@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { achievementSupabase } from "@/integrations/supabase/achievementClient";
 import { useAuth } from "./useAuth";
 
-// جدول المنع يُضاف في ملف SQL: 20261031120000_round_limits_blocks_meetings.sql
+// جدول المنع (user_blocks) من هجرات قاعدة الإنجاز
 const db = achievementSupabase as unknown as {
   from: (table: string) => ReturnType<typeof achievementSupabase.from>;
 };
