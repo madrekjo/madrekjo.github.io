@@ -44,27 +44,32 @@ export const AdminPanel = () => {
       return (data ?? []).map((r) => r.user_id as string);
     },
   });
-  // المشرف الأعلى المحمي - لا يمكن إزالته أو حذفه
-  const PROTECTED_SUPER_ADMIN_EMAIL = "abdalrahmanjarrah94@gmail.com";
-  const { data: protectedSuperAdminId = null } = useQuery({
-    queryKey: ["protected-super-admin-id", currentUser?.id, currentUser?.email],
+  // المشرفون الأعلى المحميون - لا يمكن إزالتهم أو حذفهم
+  const PROTECTED_SUPER_ADMIN_EMAILS = ["abdalrahmanjarrah94@gmail.com", "abdalrhmanmaaith24@gmail.com"];
+  const { data: protectedSuperAdminIds = [] } = useQuery<string[]>({
+    queryKey: ["protected-super-admin-ids", currentUser?.id, currentUser?.email],
     queryFn: async () => {
       // fallback سريع من جلسة المستخدم الحالي
-      if (currentUser?.email?.toLowerCase() === PROTECTED_SUPER_ADMIN_EMAIL) {
-        return currentUser.id;
+      const me = currentUser?.email?.toLowerCase();
+      if (me && PROTECTED_SUPER_ADMIN_EMAILS.includes(me) && currentUser?.id) {
+        return [currentUser.id];
       }
       const res = await achievementSupabase.functions.invoke("admin-user-actions", {
         body: { action: "get_protected_super_admin" },
       });
-      if (res.error) return null;
-      return (res.data?.userId as string | null) ?? null;
+      if (res.error) return [];
+      const ids = res.data?.userIds;
+      if (Array.isArray(ids)) return ids.filter(Boolean) as string[];
+      return res.data?.userId ? [res.data.userId as string] : [];
     },
     staleTime: 5 * 60 * 1000,
   });
 
-  const effectiveAdminIds = protectedSuperAdminId && !adminIds.includes(protectedSuperAdminId)
-    ? [...adminIds, protectedSuperAdminId]
-    : adminIds;
+  const protectedSuperAdminSet = new Set(protectedSuperAdminIds);
+  const effectiveAdminIds = [
+    ...adminIds,
+    ...protectedSuperAdminIds.filter((id) => !adminIds.includes(id)),
+  ];
   const adminSet = new Set(effectiveAdminIds);
 
   // Load round-creator ids
@@ -331,7 +336,7 @@ export const AdminPanel = () => {
           const isUserAdmin = adminSet.has(user.user_id);
           const isRoundCreator = roundCreatorSet.has(user.user_id);
           const isSelf = user.user_id === currentUser?.id;
-          const isProtectedOwner = protectedSuperAdminId === user.user_id;
+          const isProtectedOwner = protectedSuperAdminSet.has(user.user_id);
 
           return (
             <div

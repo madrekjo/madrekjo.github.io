@@ -1945,7 +1945,8 @@ async function handleAchFunction(request, env, name) {
       const userId = body?.userId;
       if (!userId) return json({ error: "Missing userId" }, 400);
       const target = await adminRest(`users/${encodeURIComponent(userId)}`).catch(() => null);
-      if (String(target?.user?.email || "").toLowerCase() === "abdalrahmanjarrah94@gmail.com") {
+      const protectedEmails = ["abdalrahmanjarrah94@gmail.com", "abdalrhmanmaaith24@gmail.com"];
+      if (protectedEmails.includes(String(target?.user?.email || "").toLowerCase())) {
         return json({ error: "لا يمكن حذف حساب المشرف الأعلى" }, 403);
       }
       await rest(`tasks?user_id=eq.${userId}`, { method: "DELETE" });
@@ -2014,12 +2015,18 @@ async function handleAchFunction(request, env, name) {
           created_at: target?.user?.created_at ?? null,
         });
       } else if (action === "get_protected_super_admin") {
+        const protectedEmails = ["abdalrahmanjarrah94@gmail.com", "abdalrhmanmaaith24@gmail.com"];
         const listed = await adminRest("users?page=1&perPage=1000").catch(() => ({}));
         const users = Array.isArray(listed) ? listed : listed?.users || [];
-        const match = users.find(
-          (u) => String(u.email || "").toLowerCase() === "abdalrahmanjarrah94@gmail.com",
-        );
-        return json({ success: true, userId: match?.id ?? null, email: "abdalrahmanjarrah94@gmail.com" });
+        const userIds = users
+          .filter((u) => protectedEmails.includes(String(u.email || "").toLowerCase()))
+          .map((u) => u.id);
+        return json({
+          success: true,
+          userId: userIds[0] ?? null,
+          userIds,
+          emails: protectedEmails,
+        });
       } else {
         return json({ error: "Unknown action", received: action ?? null }, 400);
       }
