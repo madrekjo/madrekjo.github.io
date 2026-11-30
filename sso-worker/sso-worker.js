@@ -1739,6 +1739,146 @@ async function handleCodeLogin(request, env) {
   return Response.redirect(destination, 302);
 }
 
+// نظير دالة code-signup داخل الوركر: يستهلك الرمز وينشئ الحساب ويولّد token_hash،
+// حتى يعمل الدخول بالرمز دون نشر Edge Functions على المشروع الجديد.
+async function achievementCodeSignup(env, body) {
+  const base = env.ACHIEVEMENT_SUPABASE_URL;
+  const svc = env.ACHIEVEMENT_SERVICE_ROLE_KEY;
+  if (!base || !svc) return null;
+
+  const headers = {
+    apikey: svc,
+    Authorization: `Bearer ${svc}`,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  const code = String(body.code || "").replace(/\D/g, "").padStart(6, "0");
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = String(body.password || "");
+  const name = String(body.name || "").trim().slice(0, 40);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (code.length !== 6) return { error: "code_required" };
+  if (!EMAIL_RE.test(email)) return { error: "invalid_email" };
+  if (password.length < 6) return { error: "weak_password" };
+  if (!name) return { error: "name_required" };
+
+  const rpc = async (fn, args) => {
+    const r = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(args),
+    });
+    if (!r.ok) throw new Error(`${fn}: ${r.status}`);
+    return r.json();
+  };
+
+  let consume;
+  try {
+    consume = await rpc("consume_access_code", { p_code: code });
+  } catch {
+    return { error: "db_error" };
+  }
+  if (!consume?.ok) {
+    const reasons = {
+      not_found: "wrong_code",
+      expired: "code_expired",
+      used_up: "code_used_up",
+    };
+    return { error: reasons[consume?.reason] || "code_invalid" };
+  }
+
+  const refund = async () => {
+    try { await rpc("refund_access_code", { p_code: code }); } catch { /* Ignore */ }
+  };
+
+  const cr = await fetch(`${base}/auth/v1/admin/users`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: name, via_invite: true, invited_code: code },
+    }),
+  });
+  if (!cr.ok) {
+    await refund();
+    const txt = await cr.text().catch(() => "");
+    if (/already|exists|duplicate/i.test(txt)) return { error: "email_exists" };
+    return { error: "create_failed" };
+  }
+  const created = await cr.json().catch(() => ({}));
+
+  let token = null;
+  try {
+    const lr = await fetch(`${base}/auth/v1/admin/generate_link`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ type: "magiclink", email }),
+    });
+    if (lr.ok) {
+      const ld = await lr.json().catch(() => ({}));
+      token = ld?.properties?.hashed_token || ld?.hashed_token || null;
+    }
+  } catch { /* الجلسة الفورية اختيارية */ }
+
+  return { ok: true, user_id: created?.id || null, email, token_hash: token };
+}
+
+// نقطة JSON تستخدمها صفحة /login/ بدل Edge Functions غير المنشورة.
+async function handleAchAuthJson(request, env, kind) {
+  const cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+  const json = (body, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  try {
+    const body = await request.json().catch(() => ({}));
+    const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+    let data = null;
+
+    try {
+      data = kind === "login"
+        ? await achievementCodeLogin(env, String(body.code || ""), body.email, ip)
+        : await achievementCodeSignup(env, body);
+    } catch (err) {
+      console.error(`[sso][${kind}-json] inline failed:`, err);
+    }
+
+    // رجوع احتياطي إلى الدالة القديمة إن لم يتوفّر سرّ service role.
+    if (!data) {
+      const base = env.ACHIEVEMENT_SUPABASE_URL;
+      const key = env.ACHIEVEMENT_ANON_KEY;
+      if (base && key) {
+        const fn = kind === "login" ? "code-login" : "code-signup";
+        const res = await fetch(`${base}/functions/v1/${fn}`, {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(kind === "login"
+            ? { code: body.code, email: body.email }
+            : { code: body.code, name: body.name, email: body.email, password: body.password }),
+        });
+        data = await res.json().catch(() => null);
+      }
+    }
+
+    return json(data || { error: "code_check_failed" }, data?.error ? 400 : 200);
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1751,6 +1891,14 @@ export default {
 
       if (path === "/code-login" && request.method === "GET") {
         return await handleCodeLogin(request, env);
+      }
+
+      if (path === "/code-login-json" && request.method === "POST") {
+        return await handleAchAuthJson(request, env, "login");
+      }
+
+      if (path === "/code-signup-json" && request.method === "POST") {
+        return await handleAchAuthJson(request, env, "signup");
       }
 
       if (path === "/login" && request.method === "GET") {

@@ -320,6 +320,20 @@
   }
 
   async function callAch(name, body) {
+    // الدخول/التسجيل بالرمز صار في الوركر (لا يحتاج نشر Edge Functions).
+    if (name === "code-login" || name === "code-signup") {
+      const endpoint = name === "code-login" ? "/code-login-json" : "/code-signup-json";
+      try {
+        const r = await fetch(SSO_BASE + endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body || {})
+        });
+        return await r.json().catch(() => ({ error: "bad_response" }));
+      } catch (e) {
+        return { error: "worker_unreachable" };
+      }
+    }
     const res = await fetch(ACH.url + "/functions/v1/" + name, {
       method: "POST",
       headers: {
