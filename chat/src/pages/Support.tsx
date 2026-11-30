@@ -39,9 +39,9 @@ import { compressImage } from "@/lib/mediaCompression";
  * الصفحة تعمل بدونها (تعرض تنبيهًا بدل الانهيار).
  * ============================================================ */
 
-const ACHIEVEMENT_SUPABASE_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
+const ACHIEVEMENT_SUPABASE_URL = "https://itflhfhsfzrdfpxvlzrv.supabase.co";
 const ACHIEVEMENT_SUPABASE_KEY =
-  "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
+  "sb_publishable_3mypt4J1F0sG5RD6oTSZZg_6PNgwoyY";
 const SSO_BASE = "https://madrekjo-sso.madrekjo.workers.dev";
 const SSO_TARGET = "/achievement/";
 const SUPPORT_BUCKET = "support-media";
@@ -1298,7 +1298,10 @@ const Support = () => {
                     {isOpen && (
                       <div className="mt-3 space-y-2 border-t pt-3">
                         {convo.messages.map((msg) => {
-                          const fromAdmin = !!msg.sender_id;
+                          const fromAdmin =
+                            convo.kind === "guest"
+                              ? !!msg.sender_id
+                              : adminIds.includes(msg.sender_id ?? "");
                           return (
                             <div
                               key={msg.id}
