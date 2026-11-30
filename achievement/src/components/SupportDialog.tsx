@@ -36,7 +36,9 @@ export const SupportDialog = ({ open, onOpenChange }: SupportDialogProps) => {
     );
     const seen = new Set<string>();
     return sorted.filter((msg) => {
-      const key = `${msg.sender_id}|${msg.content}|${new Date(msg.created_at).toISOString()}`;
+      // Deduplicate by sender+content+second (not ms) to collapse duplicate rows
+      // created when send-support-message inserts one copy per admin.
+      const key = `${msg.sender_id}|${msg.content}|${new Date(msg.created_at).toISOString().slice(0, 19)}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -136,13 +138,20 @@ export const SupportDialog = ({ open, onOpenChange }: SupportDialogProps) => {
                       className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${
                         mine
                           ? "bg-primary text-primary-foreground"
-                          : "bg-card border text-foreground"
+                          : "bg-sky-100 text-sky-950 border border-sky-200 dark:bg-sky-900/40 dark:text-sky-50 dark:border-sky-800"
                       }`}
                     >
+                      <p
+                        className={`text-[10px] font-semibold mb-0.5 ${
+                          mine ? "text-primary-foreground/80" : "text-sky-700 dark:text-sky-300"
+                        }`}
+                      >
+                        {mine ? "أنت" : "الإدارة"}
+                      </p>
                       <p className="whitespace-pre-wrap">{msg.content}</p>
                       <p
                         className={`text-[10px] mt-1 ${
-                          mine ? "text-primary-foreground/70" : "text-muted-foreground"
+                          mine ? "text-primary-foreground/70" : "text-sky-700/70 dark:text-sky-300/70"
                         }`}
                       >
                         {new Date(msg.created_at).toLocaleTimeString("ar", {

@@ -1298,7 +1298,10 @@ const Support = () => {
                     {isOpen && (
                       <div className="mt-3 space-y-2 border-t pt-3">
                         {convo.messages.map((msg) => {
-                          const fromAdmin = !!msg.sender_id;
+                          const fromAdmin =
+                            convo.kind === "guest"
+                              ? !!msg.sender_id
+                              : adminIds.includes(msg.sender_id ?? "");
                           return (
                             <div
                               key={msg.id}
