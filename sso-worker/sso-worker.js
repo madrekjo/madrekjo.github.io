@@ -1879,6 +1879,243 @@ async function handleAchAuthJson(request, env, kind) {
   }
 }
 
+// بديل دوال Supabase غير المنشورة على المشروع الجديد (admin / الجولات / الدعم).
+// يستخدم نفس سرّ الخدمة المخزّن في الوركر، ويتحقق من هوية المتصل عبر Supabase Auth.
+async function handleAchFunction(request, env, name) {
+  const cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+  const json = (body, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  const base = env.ACHIEVEMENT_SUPABASE_URL;
+  const svc = env.ACHIEVEMENT_SERVICE_ROLE_KEY;
+  const anon = env.ACHIEVEMENT_ANON_KEY;
+  if (!base || !svc || !anon) return json({ error: "server_not_configured" }, 503);
+
+  const authHeader = request.headers.get("Authorization");
+  if (!authHeader) return json({ error: "Missing auth" }, 401);
+  const authRes = await fetch(`${base}/auth/v1/user`, {
+    headers: { apikey: anon, Authorization: authHeader },
+  });
+  if (!authRes.ok) return json({ error: "Unauthorized" }, 401);
+  const caller = await authRes.json().catch(() => null);
+  if (!caller?.id) return json({ error: "Unauthorized" }, 401);
+
+  const svcHeaders = {
+    apikey: svc,
+    Authorization: `Bearer ${svc}`,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  const parse = async (res, label) => {
+    const txt = await res.text().catch(() => "");
+    let data = txt;
+    try { data = txt ? JSON.parse(txt) : null; } catch { /* نص عادي */ }
+    if (!res.ok) throw new Error(data?.message || data?.error || `${label}: ${res.status}`);
+    return data;
+  };
+  const rest = (path, opts = {}) =>
+    fetch(`${base}/rest/v1/${path}`, {
+      ...opts,
+      headers: { ...svcHeaders, ...(opts.headers || {}) },
+    }).then((r) => parse(r, path));
+  const adminRest = (path, opts = {}) =>
+    fetch(`${base}/auth/v1/admin/${path}`, {
+      ...opts,
+      headers: { ...svcHeaders, ...(opts.headers || {}) },
+    }).then((r) => parse(r, `admin/${path}`));
+
+  const requireAdmin = async () => {
+    const roles = await rest(`user_roles?user_id=eq.${caller.id}&role=eq.admin&select=role`);
+    if (!Array.isArray(roles) || roles.length === 0) return false;
+    return true;
+  };
+
+  try {
+    const body = await request.json().catch(() => ({}));
+
+    if (name === "admin-delete-user") {
+      if (!(await requireAdmin())) return json({ error: "Forbidden" }, 403);
+      const userId = body?.userId;
+      if (!userId) return json({ error: "Missing userId" }, 400);
+      const target = await adminRest(`users/${encodeURIComponent(userId)}`).catch(() => null);
+      if (String(target?.user?.email || "").toLowerCase() === "abdalrahmanjarrah94@gmail.com") {
+        return json({ error: "لا يمكن حذف حساب المشرف الأعلى" }, 403);
+      }
+      await rest(`tasks?user_id=eq.${userId}`, { method: "DELETE" });
+      await rest(`user_roles?user_id=eq.${userId}`, { method: "DELETE" });
+      await rest(`profiles?user_id=eq.${userId}`, { method: "DELETE" });
+      await adminRest(`users/${encodeURIComponent(userId)}`, { method: "DELETE" });
+      return json({ success: true });
+    }
+
+    if (name === "admin-update-task") {
+      if (!(await requireAdmin())) return json({ error: "Forbidden" }, 403);
+      const { taskId, duration } = body || {};
+      if (!taskId || duration == null) return json({ error: "Missing taskId or duration" }, 400);
+      await rest(`tasks?id=eq.${taskId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ duration }),
+      });
+      return json({ success: true });
+    }
+
+    if (name === "admin-reset-all-tasks") {
+      if (!(await requireAdmin())) return json({ error: "Forbidden" }, 403);
+      await rest("tasks?id=neq.00000000-0000-0000-0000-000000000000", { method: "DELETE" });
+      return json({ success: true });
+    }
+
+    if (name === "admin-user-actions") {
+      if (!(await requireAdmin())) return json({ error: "Forbidden" }, 403);
+      const { action } = body || {};
+      if (action === "delete_task") {
+        await rest(`tasks?id=eq.${body.taskId}`, { method: "DELETE" });
+      } else if (action === "update_task") {
+        const allowed = ["duration", "title", "is_success", "completed"];
+        const safe = {};
+        for (const k of allowed) {
+          if (body.updates && Object.prototype.hasOwnProperty.call(body.updates, k)) safe[k] = body.updates[k];
+        }
+        if (Object.keys(safe).length === 0) return json({ error: "No allowed fields to update" }, 400);
+        await rest(`tasks?id=eq.${body.taskId}`, { method: "PATCH", body: JSON.stringify(safe) });
+      } else if (action === "reset_user") {
+        await rest(`tasks?user_id=eq.${body.userId}`, { method: "DELETE" });
+      } else if (action === "reduce_hours") {
+        let remaining = Number(body.minutesToRemove);
+        if (!remaining || remaining <= 0) return json({ error: "Invalid minutes" }, 400);
+        const tasks = await rest(
+          `tasks?user_id=eq.${body.userId}&completed=eq.true&is_success=eq.true&category=eq.daily&order=created_at.desc`,
+        );
+        for (const t of tasks || []) {
+          if (remaining <= 0) break;
+          if (t.duration <= remaining) {
+            remaining -= t.duration;
+            await rest(`tasks?id=eq.${t.id}`, { method: "DELETE" });
+          } else {
+            await rest(`tasks?id=eq.${t.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ duration: t.duration - remaining }),
+            });
+            remaining = 0;
+          }
+        }
+      } else if (action === "get_user_email") {
+        const target = await adminRest(`users/${encodeURIComponent(body.userId)}`).catch(() => null);
+        return json({
+          success: true,
+          email: target?.user?.email ?? null,
+          created_at: target?.user?.created_at ?? null,
+        });
+      } else if (action === "get_protected_super_admin") {
+        const listed = await adminRest("users?page=1&perPage=1000").catch(() => ({}));
+        const users = Array.isArray(listed) ? listed : listed?.users || [];
+        const match = users.find(
+          (u) => String(u.email || "").toLowerCase() === "abdalrahmanjarrah94@gmail.com",
+        );
+        return json({ success: true, userId: match?.id ?? null, email: "abdalrahmanjarrah94@gmail.com" });
+      } else {
+        return json({ error: "Unknown action", received: action ?? null }, 400);
+      }
+      return json({ success: true });
+    }
+
+    if (name === "send-support-message") {
+      const trimmed = typeof body?.content === "string" ? body.content.trim() : "";
+      if (!trimmed || trimmed.length > 4000) return json({ error: "Invalid content" }, 400);
+      const admins = await rest("user_roles?role=eq.admin&select=user_id");
+      const targets = (Array.isArray(admins) ? admins : []).map((r) => r.user_id).filter(Boolean);
+      if (targets.length === 0) return json({ error: "No admins available" }, 503);
+      await rest("messages", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(targets.map((id) => ({ sender_id: caller.id, receiver_id: id, content: trimmed }))),
+      });
+      return json({ success: true });
+    }
+
+    if (name === "finalize-round") {
+      const roundId = body?.roundId;
+      if (!roundId || typeof roundId !== "string") return json({ error: "Missing roundId" }, 400);
+      const roundRows = await rest(`rounds?id=eq.${roundId}&select=*`);
+      const round = Array.isArray(roundRows) ? roundRows[0] : null;
+      if (!round) return json({ error: "Round not found" }, 404);
+      if (round.credited) return json({ success: true, alreadyCredited: true });
+      if (new Date(round.ends_at).getTime() > Date.now()) return json({ error: "Round not yet ended" }, 400);
+
+      const roles = await rest(`user_roles?user_id=eq.${caller.id}&role=eq.admin&select=role`).catch(() => []);
+      const isAdmin = Array.isArray(roles) && roles.length > 0;
+      if (!isAdmin && round.creator_id !== caller.id) return json({ error: "Forbidden" }, 403);
+
+      const MINUTE_MS = 60000;
+      const computeWorkMs = (r, fromMs, toMs) => {
+        const start = new Date(r.starts_at).getTime();
+        const end = new Date(r.ends_at).getTime();
+        const from = Math.max(fromMs, start);
+        const to = Math.min(toMs, end);
+        if (to <= from) return 0;
+        const work = Math.max(0, Number(r.work_minutes) * MINUTE_MS);
+        const restMs = Math.max(0, Number(r.break_minutes) * MINUTE_MS);
+        if (work <= 0) return 0;
+        if (restMs <= 0) return to - from;
+        const cycle = work + restMs;
+        let total = 0;
+        const first = Math.floor(Math.max(0, from - start) / cycle);
+        const last = Math.floor(Math.max(0, to - start) / cycle);
+        for (let i = first; i <= last; i += 1) {
+          const ws = start + i * cycle;
+          const we = ws + work;
+          total += Math.max(0, Math.min(to, we) - Math.max(from, ws));
+        }
+        return total;
+      };
+
+      const startMs = new Date(round.starts_at).getTime();
+      const endMs = new Date(round.ends_at).getTime();
+      const fullMinutes = Math.max(1, Math.ceil(computeWorkMs(round, startMs, endMs) / MINUTE_MS));
+      const participants = await rest(`round_participants?round_id=eq.${roundId}&select=user_id,joined_at`);
+      let creditedMinutes = 0;
+      const rows = [];
+      for (const p of Array.isArray(participants) ? participants : []) {
+        const joinedMs = Math.max(new Date(p.joined_at).getTime(), startMs);
+        const duration = Math.min(fullMinutes, Math.ceil(computeWorkMs(round, joinedMs, endMs) / MINUTE_MS));
+        if (duration <= 0) continue;
+        creditedMinutes += duration;
+        rows.push({
+          user_id: p.user_id,
+          title: `جولة: ${round.title}`,
+          category: "daily",
+          duration,
+          daily_unit: "minutes",
+          started_at: new Date(joinedMs).toISOString(),
+          ends_at: new Date(endMs).toISOString(),
+          completed: true,
+          is_success: true,
+        });
+      }
+      if (rows.length > 0) {
+        await rest("tasks", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) });
+      }
+      await rest(`rounds?id=eq.${roundId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "ended", credited: true }),
+      });
+      return json({ success: true, credited: creditedMinutes, count: rows.length });
+    }
+
+    return json({ error: "Unknown function", received: name }, 404);
+  } catch (err) {
+    console.error(`[sso][ach:${name}] failed:`, err);
+    return json({ error: err instanceof Error ? err.message : "server_error" }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1899,6 +2136,10 @@ export default {
 
       if (path === "/code-signup-json" && request.method === "POST") {
         return await handleAchAuthJson(request, env, "signup");
+      }
+
+      if (path.startsWith("/ach/") && request.method === "POST") {
+        return await handleAchFunction(request, env, path.slice("/ach/".length));
       }
 
       if (path === "/login" && request.method === "GET") {
