@@ -2,7 +2,7 @@
    مدارك جو — Service Worker
    ======================================== */
 
-const CACHE = 'madrekjo-v71';
+const CACHE = 'madrekjo-v72';
 
 const CORE = [
   '/',
