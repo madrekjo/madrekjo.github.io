@@ -1531,6 +1531,201 @@ async function handleSession(
 
 // التحقق من رمز الدعوة مباشرة عبر service role (بدون الحاجة لنشر Edge Function).
 // إن لم يتوفّر السرّ في بيئة الوركر، نرجع لاستدعاء دالة code-login القديمة.
+/* =========================================================
+   Section provisioning for code login
+   - provisionSectionTokens: ensures the account exists in each
+     section project and returns a one-time magic-link token_hash.
+   - provisionSessionsFromTokens: exchanges those hashes for real
+     sessions (used by the server-side ticket flow).
+   Service keys come from Worker secrets.
+   ========================================================= */
+const PROVISION_SERVICE_ENV = {
+  anon: "ANON_SERVICE_ROLE_KEY",
+  sutur: "SUTUR_SERVICE_ROLE_KEY",
+  ajr: "AJR_SERVICE_ROLE_KEY",
+  talaawat: "AJR_SERVICE_ROLE_KEY",
+};
+
+async function provisionSectionTokens(env, email, metadata) {
+  const tokens = {};
+  const debug = {};
+  if (!email) return { tokens, debug };
+
+  const targets = ACTIVE_SECTIONS.filter((s) => PROVISION_SERVICE_ENV[s.key]);
+  const byUrl = new Map();
+  for (const s of targets) {
+    if (!byUrl.has(s.supabaseUrl)) byUrl.set(s.supabaseUrl, []);
+    byUrl.get(s.supabaseUrl).push(s);
+  }
+
+  await Promise.all(
+    Array.from(byUrl.entries()).map(async ([url, list]) => {
+      const keys = list.map((s) => s.key);
+      const svc = env[PROVISION_SERVICE_ENV[list[0].key]];
+      if (!svc) {
+        keys.forEach((k) => (debug[k] = "no_key"));
+        return;
+      }
+      const headers = {
+        apikey: svc,
+        Authorization: `Bearer ${svc}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      };
+      try {
+        const created = await fetch(`${url}/auth/v1/admin/users`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            email,
+            email_confirm: true,
+            user_metadata: metadata || {},
+          }),
+        });
+        if (!created.ok) {
+          const txt = await created.text().catch(() => "");
+          if (!/already|registered|exists|duplicate/i.test(txt)) {
+            console.error("[sso][provision] create failed", url, created.status, txt.slice(0, 200));
+            keys.forEach((k) => (debug[k] = "create_failed"));
+            return;
+          }
+        }
+
+        const linkRes = await fetch(`${url}/auth/v1/admin/generate_link`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ type: "magiclink", email }),
+        });
+        if (!linkRes.ok) {
+          console.error("[sso][provision] link failed", url, linkRes.status);
+          keys.forEach((k) => (debug[k] = "link_failed"));
+          return;
+        }
+        const linkData = await linkRes.json().catch(() => null);
+        const tokenHash =
+          linkData?.properties?.hashed_token || linkData?.hashed_token || null;
+        if (!tokenHash) {
+          keys.forEach((k) => (debug[k] = "link_failed"));
+          return;
+        }
+        keys.forEach((k) => {
+          tokens[k] = { token_hash: tokenHash };
+          debug[k] = "ok";
+        });
+      } catch (err) {
+        console.error("[sso][provision] threw", url, err);
+        keys.forEach((k) => (debug[k] = "error"));
+      }
+    })
+  );
+
+  return { tokens, debug };
+}
+
+async function provisionSessionsFromTokens(env, tokens) {
+  const sessions = {};
+  if (!tokens) return sessions;
+
+  const byUrl = new Map();
+  for (const s of ACTIVE_SECTIONS) {
+    const ent = tokens[s.key];
+    if (!ent || !ent.token_hash) continue;
+    if (!byUrl.has(s.supabaseUrl)) {
+      byUrl.set(s.supabaseUrl, { hash: ent.token_hash, anonKey: s.anonKey, keys: [] });
+    }
+    byUrl.get(s.supabaseUrl).keys.push(s.key);
+  }
+
+  await Promise.all(
+    Array.from(byUrl.entries()).map(async ([url, info]) => {
+      try {
+        const res = await fetch(`${url}/auth/v1/verify`, {
+          method: "POST",
+          headers: { apikey: info.anonKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "magiclink", token_hash: info.hash }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.access_token || !data?.refresh_token) {
+          console.error("[sso][provision] verify failed", url, res.status);
+          return;
+        }
+        const payload = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+        };
+        info.keys.forEach((k) => (sessions[k] = payload));
+      } catch (err) {
+        console.error("[sso][provision] verify threw", url, err);
+      }
+    })
+  );
+
+  return sessions;
+}
+
+async function handleProvisionSections(request, env) {
+  const cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+  const json = (body, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return json({ error: "missing_token" }, 401);
+
+  const base = env.ACHIEVEMENT_SUPABASE_URL;
+  const anon = env.ACHIEVEMENT_ANON_KEY;
+  if (!base || !anon) return json({ error: "server_not_configured" }, 503);
+
+  const body = await request.json().catch(() => ({}));
+  const wantSessions = body?.mode === "sessions";
+
+  try {
+    const res = await fetch(`${base}/auth/v1/user`, {
+      headers: { apikey: anon, Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return json({ error: "invalid_token" }, 401);
+    const user = await res.json().catch(() => null);
+    if (!user?.email) return json({ error: "no_email" }, 400);
+
+    const prov = await provisionSectionTokens(
+      env,
+      String(user.email).toLowerCase(),
+      user.user_metadata || {}
+    );
+
+    // The central /login/ page exchanges token_hash client-side, while the
+    // achievement app needs ready sessions to store in the shared payload.
+    if (!wantSessions) {
+      return json({ ok: true, sections: prov.tokens, debug: prov.debug });
+    }
+
+    const sessions = await provisionSessionsFromTokens(env, prov.tokens);
+    const sections = {};
+    for (const key of Object.keys(prov.tokens)) {
+      const s = sessions[key];
+      sections[key] = s
+        ? { access_token: s.access_token, refresh_token: s.refresh_token }
+        : null;
+    }
+    return json({ ok: true, sections, debug: prov.debug });
+  } catch (err) {
+    console.error("[sso][provision-sections] failed:", err);
+    return json({ error: "provision_failed" }, 500);
+  }
+}
+
 async function achievementCodeLogin(env, code, email, ip) {
   const base = env.ACHIEVEMENT_SUPABASE_URL;
   const svc = env.ACHIEVEMENT_SERVICE_ROLE_KEY;
@@ -1709,6 +1904,21 @@ async function handleCodeLogin(request, env) {
   }
 
   // تخزين تذكرة (D1) — جلسة الإنجاز فقط (الأقسام الأخرى ملغاة/صيانة)
+  // Provision the remaining sections for the same email and mint real
+  // sessions server-side, so the ticket already carries every section.
+  let provisioned = {};
+  try {
+    const prov = await provisionSectionTokens(
+      env,
+      session?.user?.email,
+      session?.user?.user_metadata || {}
+    );
+    provisioned = await provisionSessionsFromTokens(env, prov.tokens);
+    console.log("[sso][code-login] provision debug", prov.debug);
+  } catch (err) {
+    console.error("[sso][code-login] provision failed:", err);
+  }
+
   const ticket = crypto.randomUUID();
   const now = Date.now();
   try {
@@ -1719,6 +1929,7 @@ async function handleCodeLogin(request, env) {
       .bind(
         ticket,
         JSON.stringify({
+          ...provisioned,
           achievement: {
             access_token: session.access_token,
             refresh_token: session.refresh_token,
@@ -2129,6 +2340,10 @@ export default {
     const path = url.pathname;
 
     try {
+      if (path === "/provision-sections") {
+        return await handleProvisionSections(request, env);
+      }
+
       if (request.method === "OPTIONS") {
         return handleSession(request, env);
       }

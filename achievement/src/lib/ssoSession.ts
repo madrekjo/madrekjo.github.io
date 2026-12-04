@@ -8,6 +8,66 @@ export interface SsoResult {
   user?: User | null;
 }
 
+const SSO_SHARED_KEY = "mdk:sso:session";
+
+type SectionSession = { access_token?: string; refresh_token?: string };
+
+function writeSharedSections(payload: Record<string, unknown>): void {
+  try {
+    localStorage.setItem(SSO_SHARED_KEY, JSON.stringify(payload));
+  } catch {
+    /* تجاهل */
+  }
+}
+
+/**
+ * يشارك جلسة الإنجاز مع بقية الأقسام: يطلب من الوركر تجهيز جلسات
+ * (anon / sutur / ajr / talaawat) ويكتبها في مفتاح الجلسة الموحّد الذي
+ * تقرأه بقية الأقسام عند الإقلاع.
+ */
+export async function shareSessionWithSections(
+  session?: SectionSession | null
+): Promise<void> {
+  const { data } = await achievementSupabase.auth.getSession();
+  const main = session?.access_token ? session : data?.session;
+  if (!main?.access_token || !main?.refresh_token) return;
+
+  const payload: Record<string, unknown> = {
+    achievement: {
+      access_token: main.access_token,
+      refresh_token: main.refresh_token,
+    },
+  };
+
+  try {
+    const res = await fetch(`${SSO_AUTH_BASE_URL}/provision-sections`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${main.access_token}`,
+      },
+      body: JSON.stringify({ mode: "sessions" }),
+    });
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      const sections = (data?.sections || {}) as Record<string, SectionSession | null>;
+      for (const key of Object.keys(sections)) {
+        const s = sections[key];
+        if (s?.access_token && s?.refresh_token) {
+          payload[key] = {
+            access_token: s.access_token,
+            refresh_token: s.refresh_token,
+          };
+        }
+      }
+    }
+  } catch {
+    /* تجهيز الأقسام لا يجب أن يفشل تسجيل الدخول */
+  }
+
+  writeSharedSections(payload);
+}
+
 async function getAchievementUser(): Promise<User | null> {
   const { data, error } = await achievementSupabase.auth.getUser();
   return !error && data?.user ? data.user : null;
@@ -33,6 +93,17 @@ export async function exchangeTicket(ticket: string): Promise<SsoResult> {
     if (!achievementSession?.access_token || !achievementSession?.refresh_token) {
       return { ok: false, error: "بيانات جلسة الإنجاز ناقصة" };
     }
+
+    // التذكرة تحمل جلسات بقية الأقسام أيضاً — نحفظها في الجلسة الموحّد
+    // حتى تفتح الأقسام (anon / sutur / ajr / talaawat) بنفس الحساب.
+    const shared: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data || {})) {
+      const s = value as SectionSession | null;
+      if (s?.access_token && s?.refresh_token) {
+        shared[key] = { access_token: s.access_token, refresh_token: s.refresh_token };
+      }
+    }
+    if (shared.achievement) writeSharedSections(shared);
 
     const { data: sessionData, error: achErr } =
       await achievementSupabase.auth.setSession({

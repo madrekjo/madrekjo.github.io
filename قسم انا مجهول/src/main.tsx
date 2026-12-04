@@ -12,6 +12,7 @@ import { sliceForAnonProject, readSsoPayload, SSO_KEY, type SsoPayload } from ".
 const ACH_URL = "https://ugpqavdyvtsahgnurpmn.supabase.co";
 const ACH_PUBLISHABLE_KEY = "sb_publishable_Ylinf6pKgM5zDcXrpAG1Zg_u5H3GRJ9";
 const ACH_PROJECT_REF = "ugpqavdyvtsahgnurpmn";
+const SSO_BASE = "https://madrekjo-sso.madrekjo.workers.dev";
 
 async function hasValidSession(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
@@ -54,11 +55,10 @@ function writeAnonSlice(slice: { access_token: string; refresh_token: string }) 
 async function healAnonSession(): Promise<void> {
   const token = achievementToken(readSsoPayload());
   if (!token) return;
-  const res = await fetch(`${ACH_URL}/functions/v1/provision-sections`, {
+  const res = await fetch(`${SSO_BASE}/provision-sections`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: ACH_PUBLISHABLE_KEY,
       Authorization: `Bearer ${token}`,
     },
     body: "{}",

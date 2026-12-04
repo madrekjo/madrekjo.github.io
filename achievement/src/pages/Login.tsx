@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Trophy, KeyRound, ArrowRight, Loader2, Mail, UserRound, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { SSO_AUTH_BASE_URL, SSO_TARGET } from "@/config/sso-config";
+import { shareSessionWithSections } from "@/lib/ssoSession";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -146,7 +147,7 @@ const Login = () => {
   };
 
   const verifyAndGo = async (tokenHash: string) => {
-    const { error } = await achievementSupabase.auth.verifyOtp({
+    const { data: signed, error } = await achievementSupabase.auth.verifyOtp({
       type: "magiclink",
       token_hash: tokenHash,
     });
@@ -154,6 +155,8 @@ const Login = () => {
       toast.error("تعذّر تسجيل الدخول بالرمز — حاول مجدداً");
       return;
     }
+    // فتح بقية الأقسام بنفس الحساب (anon / sutur / ajr / talaawat).
+    await shareSessionWithSections(signed?.session);
     toast.success("تم تسجيل الدخول بنجاح");
     navigate("/dashboard");
   };
@@ -256,7 +259,7 @@ const Login = () => {
 
     setBusy(true);
     try {
-      const { error } = await achievementSupabase.auth.signInWithPassword({
+      const { data: signed, error } = await achievementSupabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -264,6 +267,7 @@ const Login = () => {
         toast.error("البريد الإلكتروني أو كلمة المرور غير صحيحة");
         return;
       }
+      await shareSessionWithSections(signed?.session);
       toast.success("تم تسجيل الدخول بنجاح");
       navigate("/dashboard");
     } finally {

@@ -26,9 +26,38 @@ const PROXIED_FUNCTIONS = new Set([
   'finalize-round',
 ]);
 
+// الدخول/التسجيل بالرمز انتقلا إلى الوركر (لم تُنشر Edge Functions على المشروع الجديد).
+const JSON_PROXY: Record<string, string> = {
+  'code-login': '/code-login-json',
+  'code-signup': '/code-signup-json',
+};
+
 const originalInvoke = achievementSupabase.functions.invoke.bind(achievementSupabase.functions);
 (achievementSupabase.functions as { invoke: typeof achievementSupabase.functions.invoke }).invoke =
   (async (name: string, options?: { body?: unknown }) => {
+    if (JSON_PROXY[name]) {
+      try {
+        const res = await fetch(`${SSO_AUTH_BASE_URL}${JSON_PROXY[name]}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(options?.body ?? {}),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return {
+            data: payload,
+            error: Object.assign(new Error(payload?.error || `HTTP ${res.status}`), {
+              status: res.status,
+              context: { json: async () => payload },
+            }),
+          };
+        }
+        return { data: payload, error: null };
+      } catch (err) {
+        return { data: null, error: err instanceof Error ? err : new Error('worker_unreachable') };
+      }
+    }
+
     if (!PROXIED_FUNCTIONS.has(name)) return originalInvoke(name, options as never);
 
     const { data: { session } } = await achievementSupabase.auth.getSession();

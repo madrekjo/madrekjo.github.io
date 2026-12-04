@@ -391,11 +391,10 @@
   async function provisionAllSections(achSession, dest) {
     const payload = { viaCode: true, target: dest || "/", returnTo: dest || "/" };
     try {
-      const res = await fetch(ACH.url + "/functions/v1/provision-sections", {
+      const res = await fetch(SSO_BASE + "/provision-sections", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: ACH.anon,
           Authorization: "Bearer " + achSession.access_token
         },
         body: "{}"
